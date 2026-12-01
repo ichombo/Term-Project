@@ -1,0 +1,16 @@
+extends layout
+
+block content
+  section.form-page
+    .form-card
+      p.eyebrow WELCOME BACK
+      h1 Login
+      p Access your ETHEREAL account.
+      form(action="#" method="post")
+        label(for="email") Email address
+        input#email(type="email" name="email" placeholder="you@example.com" required)
+        label(for="password") Password
+        input#password(type="password" name="password" placeholder="Enter your password" required)
+        button.button(type="submit") Log in
+      p.form-help Registration can be added here later.
+      p.build-note Demo form only — authentication is not connected.

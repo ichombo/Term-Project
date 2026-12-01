@@ -1,0 +1,25 @@
+extends layout
+
+block content
+  section.page-intro
+    p.eyebrow EXPLORE ETHEREAL
+    h1 The collection
+    p Find an instrument and discover the ability hidden within its sound.
+  section.content-section
+    .shop-toolbar
+      p Showing #{products.length} starter products
+      label.sr-only(for="product-search") Search products
+      input#product-search(type="search" placeholder="Search instruments...")
+    .product-grid
+      each product in products
+        article.product-card
+          a.product-art(class=product.art href="/products/" + product.slug)
+            span.art-star ✦
+            span.art-word ETHEREAL
+          .product-info
+            p.product-power= product.power
+            h2
+              a(href="/products/" + product.slug)= product.name
+            p.price $#{product.price}
+            a.small-link(href="/products/" + product.slug) View details →
+  p.build-note Starter version: add the remaining instruments to app.js.

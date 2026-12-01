@@ -1,0 +1,32 @@
+extends layout
+
+block content
+  section.hero
+    .hero-copy
+      p.eyebrow MUSIC. MAGIC. POSSIBILITY.
+      h1 Discover the power of sound.
+      p.hero-description Instruments with extraordinary abilities. Find the sound that unlocks your power.
+      a.button(href="/shop") Explore the collection
+    .hero-art(aria-label="Decorative magical artwork")
+      span.hero-orbit
+      span.hero-symbol ✧
+      span.hero-art-label YOUR POWER, YOUR SOUND
+
+  section.content-section
+    .section-heading
+      div
+        p.eyebrow THE COLLECTION
+        h2 Featured instruments
+      a.text-link(href="/shop") View all products →
+    .product-grid
+      each product in featuredProducts
+        article.product-card
+          a.product-art(class=product.art href="/products/" + product.slug aria-label="View " + product.name)
+            span.art-star ✦
+            span.art-word ETHEREAL
+          .product-info
+            p.product-power= product.power
+            h3
+              a(href="/products/" + product.slug)= product.name
+            p.price $#{product.price}
+            a.small-link(href="/products/" + product.slug) View details →

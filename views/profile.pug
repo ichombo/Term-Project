@@ -1,0 +1,30 @@
+extends layout
+
+block content
+  section.page-intro
+    p.eyebrow YOUR ACCOUNT
+    h1 My profile
+    p Manage your account and keep track of your instruments.
+  section.profile-layout
+    .profile-card
+      .avatar S
+      h2 Susana Zavala
+      p.muted susana@example.com
+      a.text-link(href="/login") Log out
+    .profile-options
+      a.profile-option(href="#orders")
+        span.option-icon ♧
+        span
+          strong My orders
+          small View your previous purchases.
+      a.profile-option(href="#settings")
+        span.option-icon ⚙
+        span
+          strong Account settings
+          small Update your personal information.
+      a.profile-option(href="#wishlist")
+        span.option-icon ♡
+        span
+          strong Wishlist
+          small Keep products you like in one place.
+  p.build-note Sample profile information. No account data is stored.

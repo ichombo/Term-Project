@@ -1,0 +1,15 @@
+extends layout
+
+block content
+  section.product-detail
+    .product-detail-art(class=product.art)
+      span.art-star ✦
+      span.art-word= product.name
+    .product-detail-copy
+      p.eyebrow= product.category
+      h1= product.name
+      p.product-power Power: #{product.power}
+      p.detail-description= product.description
+      p.detail-price $#{product.price}
+      button.button(type="button") Add to cart
+      p.build-note Front-end mockup only. The cart is not connected yet.
