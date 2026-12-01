@@ -71,6 +71,15 @@ a:hover {
   color: var(--primary);
   font-size: 13px;
 }
+.cart-link {
+  display: flex;
+  align-items: center;
+  transition: color var(--transition);
+}
+
+.cart-link:hover {
+  color: var(--text);
+}
 
 main {
   min-height: calc(100vh - var(--header-height) - 70px);
