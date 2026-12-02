@@ -330,7 +330,11 @@ const products = [
 ];
 
 // Add the fields the templates need: the category's full and short names,
-// and a 1–3 difficulty level (used to draw the difficulty pips).
+// a 1–3 difficulty level (used to draw the difficulty pips), and the image.
+//
+// Images live in public/images/products/ and are named after the slug.
+// To use your own picture for a product, put the file in that folder and
+// add an image field to the product, e.g.  image: "/images/products/my-guitar.png",
 const levels = { Beginner: 1, Intermediate: 2, Advanced: 3 };
 
 products.forEach((product) => {
@@ -338,6 +342,7 @@ products.forEach((product) => {
   product.categoryName = category.name;
   product.categoryShort = category.short;
   product.level = levels[product.difficulty];
+  product.image = product.image || `/images/products/${product.slug}.svg`;
 });
 
 categories.forEach((category) => {

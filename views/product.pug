@@ -4,9 +4,10 @@ include partials/product-card
 block content
   .product-page(style="--glow: " + product.glow)
     section.product-detail
-      .product-detail-art(aria-hidden="true")
-        span.art-icon.material-symbols-outlined= product.icon
-        span.art-word= product.categoryName
+      .product-detail-art
+        img.art-image(src=product.image alt=product.name width="360" height="360")
+        span.art-badge.material-symbols-outlined(aria-hidden="true")= product.icon
+        span.art-word(aria-hidden="true")= product.categoryName
       .product-detail-copy
         a.back-link(href="/shop?category=" + product.category)
           span.material-symbols-outlined(aria-hidden="true") arrow_back

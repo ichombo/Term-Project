@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+<defs>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA26B" stop-opacity=".42"/><stop offset="1" stop-color="#FFA26B" stop-opacity=".07"/></linearGradient>
+<radialGradient id="h"><stop offset="0" stop-color="#FFA26B" stop-opacity=".45"/><stop offset="1" stop-color="#FFA26B" stop-opacity="0"/></radialGradient>
+<filter id="g" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+
+</defs>
+<g filter="url(#g)" fill="none" stroke="#FFA26B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+<path d="M32.3 95.4A72 72 0 0 1 167.7 95.4" stroke-width="1.4" stroke-opacity=".55"/>
+<path d="M23.9 84.5A84 84 0 0 1 176.1 84.5" stroke-width="1.1" stroke-opacity=".35"/>
+<path d="M16.9 72A96 96 0 0 1 183.1 72" stroke-width=".9" stroke-opacity=".2"/>
+<path d="M44 88L54 150A20 6 0 0 0 94 150L104 88Z" fill="url(#t)"/>
+<ellipse cx="74" cy="88" rx="30" ry="9" fill="#FFA26B" fill-opacity=".28"/>
+<path d="M45.5 97A29 8 0 0 0 102.5 97" stroke-width="1" stroke-opacity=".6"/>
+<path d="M52 136A22 6 0 0 0 96 136" stroke-width="1" stroke-opacity=".6"/>
+<line x1="52" y1="99" x2="53.5" y2="109" stroke-width="2.4"/><line x1="64" y1="101" x2="65.5" y2="111" stroke-width="2.4"/><line x1="84" y1="103" x2="82.5" y2="113" stroke-width="2.4"/><line x1="96" y1="101" x2="94.5" y2="111" stroke-width="2.4"/>
+<rect x="100" y="112" width="12" height="10" rx="2" fill="#FFA26B" fill-opacity=".4"/>
+<path d="M108 96L116 150A16 5 0 0 0 148 150L156 96Z" fill="url(#t)"/>
+<ellipse cx="132" cy="96" rx="24" ry="7.5" fill="#FFA26B" fill-opacity=".28"/>
+<path d="M109.5 104A23 6.5 0 0 0 154.5 104" stroke-width="1" stroke-opacity=".6"/>
+<line x1="118" y1="106" x2="118" y2="114" stroke-width="2.2"/><line x1="128" y1="106" x2="128" y2="114" stroke-width="2.2"/><line x1="138" y1="106" x2="138" y2="114" stroke-width="2.2"/><line x1="146" y1="106" x2="146" y2="114" stroke-width="2.2"/>
+<path d="M30 166Q30 170 34 170Q30 170 30 174Q30 170 26 170Q30 170 30 166Z" fill="#FFA26B" stroke="none" opacity="0.6"/><path d="M176 168Q176 172 180 172Q176 172 176 176Q176 172 172 172Q176 172 176 168Z" fill="#FFA26B" stroke="none" opacity="0.6"/><path d="M100 16Q100 20 104 20Q100 20 100 24Q100 20 96 20Q100 20 100 16Z" fill="#FFA26B" stroke="none" opacity="0.7"/>
+</g>
+</svg>

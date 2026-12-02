@@ -1,9 +1,10 @@
 //- Reusable product card. Use it with: +productCard(product)
 mixin productCard(product)
   article.product-card(style="--glow: " + product.glow data-search=(product.name + " " + product.power + " " + product.type + " " + product.categoryName).toLowerCase())
-    .product-art(aria-hidden="true")
-      span.art-icon.material-symbols-outlined= product.icon
-      span.art-word= product.categoryShort
+    .product-art
+      img.art-image(src=product.image alt=product.name loading="lazy" width="168" height="168")
+      span.art-badge.material-symbols-outlined(aria-hidden="true" title=product.power)= product.icon
+      span.art-word(aria-hidden="true")= product.categoryShort
     .product-info
       p.product-power= product.power
       h3.product-name

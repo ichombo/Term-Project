@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+<defs>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7AA7FF" stop-opacity=".42"/><stop offset="1" stop-color="#7AA7FF" stop-opacity=".07"/></linearGradient>
+<radialGradient id="h"><stop offset="0" stop-color="#7AA7FF" stop-opacity=".45"/><stop offset="1" stop-color="#7AA7FF" stop-opacity="0"/></radialGradient>
+<filter id="g" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+
+</defs>
+<g filter="url(#g)" fill="none" stroke="#7AA7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+<path d="M26 62H74.4A9.9 9.9 0 0 0 70 44.4A14.3 14.3 0 0 0 43.6 40A11 11 0 0 0 28.2 53.2A8.8 8.8 0 0 0 26 62Z" fill="url(#t)"/>
+<path d="M53.5 74L43.7 89.4L49.72 89.4L46.5 102L56.3 85.9L50.28 85.9Z" fill="#7AA7FF" fill-opacity=".7"/>
+<path d="M34 72L30 82M70 72L66 82M80 70L76 80" stroke-width="1.2" stroke-opacity=".6"/>
+<path d="M34 158C40 120 76 84 132 48L162 78C108 102 70 128 44 162Z" fill="url(#t)"/>
+<ellipse cx="147" cy="63" rx="21.5" ry="7.5" transform="rotate(45 147 63)" fill="#7AA7FF" fill-opacity=".3"/>
+<line x1="59.4" y1="107.7" x2="86.8" y2="120.4" stroke-width="2.6" stroke-opacity=".8"/><line x1="77.4" y1="89.1" x2="107.2" y2="106.6" stroke-width="2.6" stroke-opacity=".8"/><line x1="100.9" y1="69.6" x2="131.5" y2="92.7" stroke-width="2.6" stroke-opacity=".8"/>
+<circle cx="38" cy="164" r="4.5" fill="#7AA7FF" fill-opacity=".5"/>
+<path d="M44 170C70 186 120 178 150 150" stroke-width="1" stroke-opacity=".6" stroke-dasharray="1 4"/>
+<path d="M172 25Q172 30 177 30Q172 30 172 35Q172 30 167 30Q172 30 172 25Z" fill="#7AA7FF" stroke="none" opacity="0.8"/><path d="M176 116Q176 120 180 120Q176 120 176 124Q176 120 172 120Q176 120 176 116Z" fill="#7AA7FF" stroke="none" opacity="0.6"/><path d="M120 21Q120 24 123 24Q120 24 120 27Q120 24 117 24Q120 24 120 21Z" fill="#7AA7FF" stroke="none" opacity="0.5"/>
+</g>
+</svg>

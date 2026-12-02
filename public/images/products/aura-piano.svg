@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+<defs>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9EC4" stop-opacity=".42"/><stop offset="1" stop-color="#FF9EC4" stop-opacity=".07"/></linearGradient>
+<radialGradient id="h"><stop offset="0" stop-color="#FF9EC4" stop-opacity=".45"/><stop offset="1" stop-color="#FF9EC4" stop-opacity="0"/></radialGradient>
+<filter id="g" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+
+</defs>
+<g filter="url(#g)" fill="none" stroke="#FF9EC4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+<path d="M150 32.3C138.8 26 144.4 18.299999999999997 150 23.55C155.6 18.299999999999997 161.2 26 150 32.3Z" fill="url(#t)"/><path d="M174 56.5C166 52 170 46.5 174 50.25C178 46.5 182 52 174 56.5Z" fill="url(#t)" stroke-width="1.4"/><path d="M126 19.6C119.6 16 122.8 11.6 126 14.6C129.2 11.6 132.4 16 126 19.6Z" fill="url(#t)" stroke-width="1.2"/>
+<path d="M36 90L146 44C150 42 155 45 152 49L60 92Z" fill="url(#t)"/>
+<line x1="112" y1="92" x2="122" y2="60" stroke-width="1.6"/>
+<path d="M46 92L42 76L60 72" stroke-width="1.4"/>
+<path d="M30 92L138 92C158 92 172 100 172 110L172 118L30 118Z" fill="url(#t)"/>
+<line x1="30" y1="104" x2="172" y2="104" stroke-width="1" stroke-opacity=".6"/>
+<rect x="16" y="96" width="16" height="12" rx="1.5" fill="#FF9EC4" fill-opacity=".3"/>
+<line x1="20" y1="96" x2="20" y2="108" stroke-width="1" stroke-opacity=".6"/><line x1="24" y1="96" x2="24" y2="108" stroke-width="1" stroke-opacity=".6"/><line x1="28" y1="96" x2="28" y2="108" stroke-width="1" stroke-opacity=".6"/>
+<path d="M38 118L40 158L46 158L48 118" fill="url(#t)"/>
+<path d="M152 118L154 158L160 158L162 118" fill="url(#t)"/>
+<path d="M110 118L112 150L116 150L118 118" fill="url(#t)" stroke-opacity=".6"/>
+<path d="M84 118V146M92 118V146" stroke-width="1.4"/>
+<line x1="80" y1="148" x2="96" y2="148" stroke-width="2.4"/>
+<path d="M21.1 75.3A84 84 0 0 1 178.9 75.3" stroke-width="1" stroke-opacity=".6" stroke-dasharray="2 6"/>
+<path d="M30 35Q30 40 35 40Q30 40 30 45Q30 40 25 40Q30 40 30 35Z" fill="#FF9EC4" stroke="none" opacity="0.7"/><path d="M180 146Q180 150 184 150Q180 150 180 154Q180 150 176 150Q180 150 180 146Z" fill="#FF9EC4" stroke="none" opacity="0.6"/><path d="M70 27Q70 30 73 30Q70 30 70 33Q70 30 67 30Q70 30 70 27Z" fill="#FF9EC4" stroke="none" opacity="0.5"/>
+</g>
+</svg>

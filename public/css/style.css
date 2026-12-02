@@ -299,18 +299,41 @@ h3 {
   transform: rotate(90deg);
 }
 
-.art-icon {
+/* Instrument illustration (public/images/products/) */
+.art-image {
   position: relative;
   z-index: 1;
-  color: var(--glow);
-  font-size: 58px;
-  text-shadow: 0 0 26px color-mix(in srgb, var(--glow) 75%, transparent);
-  transition: transform var(--transition), font-variation-settings var(--transition);
+  width: 168px;
+  height: 168px;
+  object-fit: contain;
+  transition: transform 500ms ease;
 }
 
-.product-card:hover .art-icon {
-  transform: scale(1.1);
+.product-card:hover .art-image {
+  transform: scale(1.07) rotate(-2deg);
+}
+
+/* Small power icon in the corner of the art */
+.art-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--glow) 40%, transparent);
+  border-radius: 50%;
+  background: #090a0f99;
+  color: var(--glow);
+  font-size: 18px;
+  transition: font-variation-settings var(--transition), box-shadow var(--transition);
+}
+
+.product-card:hover .art-badge {
   font-variation-settings: "FILL" 1;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--glow) 45%, transparent);
 }
 
 .art-word {
@@ -545,8 +568,17 @@ input {
   animation: orbit-spin 80s linear infinite;
 }
 
-.product-detail-art .art-icon {
-  font-size: 120px;
+.product-detail-art .art-image {
+  width: 360px;
+  height: 360px;
+}
+
+.product-detail-art .art-badge {
+  top: 18px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
 }
 
 @keyframes orbit-spin {
@@ -883,8 +915,17 @@ input {
     letter-spacing: 2px;
   }
 
-  .art-icon {
-    font-size: 42px;
+  .art-image {
+    width: 124px;
+    height: 124px;
+  }
+
+  .art-badge {
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    font-size: 15px;
   }
 
   .product-info {
@@ -927,8 +968,9 @@ input {
     height: 230px;
   }
 
-  .product-detail-art .art-icon {
-    font-size: 84px;
+  .product-detail-art .art-image {
+    width: 240px;
+    height: 240px;
   }
 
   .shop-toolbar {
