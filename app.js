@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const { products, categories } = require("./data/products");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -8,52 +9,30 @@ app.set("view engine", "pug");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.static(path.join(__dirname, "public")));
 
-// Starter product data — add the remaining instruments here.
-const products = [
-  {
-    slug: "lyre-of-dawn",
-    name: "Lyre of Dawn",
-    category: "STRINGS",
-    power: "Summons morning light",
-    price: 240,
-    art: "art-strings",
-    description: "A seven-string lyre whose first note at sunrise fills any room with warm, golden light.",
-  },
-  {
-    slug: "echo-flute",
-    name: "Echo Flute",
-    category: "WOODWINDS",
-    power: "Speaks with the wind",
-    price: 180,
-    art: "art-woodwinds",
-    description: "Carved from silver birch, this flute carries your melody across valleys and returns it as a whisper.",
-  },
-  {
-    slug: "storm-drum",
-    name: "Storm Drum",
-    category: "PERCUSSION",
-    power: "Calls distant thunder",
-    price: 320,
-    art: "art-percussion",
-    description: "A hand drum with a rumbling voice. Play it slowly and the sky answers.",
-  },
-  {
-    slug: "moonbell",
-    name: "Moonbell",
-    category: "CHIMES",
-    power: "Reveals hidden paths",
-    price: 150,
-    art: "art-chimes",
-    description: "A single crystal bell. Its tone lingers in the air and glows over paths that were hidden before.",
-  },
-];
+// Available in every Pug template: formatPrice(1280) -> "$1,280"
+app.locals.formatPrice = (price) => "$" + price.toLocaleString("en-US");
 
 app.get("/", (req, res) => {
-  res.render("index", { title: "Home", featuredProducts: products.slice(0, 4) });
+  res.render("index", {
+    title: "Home",
+    featuredProducts: products.filter((p) => p.featured),
+  });
 });
 
+// /shop shows everything; /shop?category=strings shows one category
 app.get("/shop", (req, res) => {
-  res.render("shop", { title: "Shop", products });
+  const activeCategory = categories.find((c) => c.slug === req.query.category);
+  const shownProducts = activeCategory
+    ? products.filter((p) => p.category === activeCategory.slug)
+    : products;
+
+  res.render("shop", {
+    title: activeCategory ? activeCategory.name : "Shop",
+    products: shownProducts,
+    categories,
+    activeCategory,
+    totalCount: products.length,
+  });
 });
 
 app.get("/products/:slug", (req, res) => {
@@ -61,7 +40,12 @@ app.get("/products/:slug", (req, res) => {
   if (!product) {
     return res.status(404).send("Product not found");
   }
-  res.render("product", { title: product.name, product });
+
+  const relatedProducts = products.filter(
+    (p) => p.category === product.category && p.slug !== product.slug
+  );
+
+  res.render("product", { title: product.name, product, relatedProducts });
 });
 
 app.get("/profile", (req, res) => {

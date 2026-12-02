@@ -1,0 +1,18 @@
+//- Reusable product card. Use it with: +productCard(product)
+mixin productCard(product)
+  article.product-card(style="--glow: " + product.glow data-search=(product.name + " " + product.power + " " + product.type + " " + product.categoryName).toLowerCase())
+    .product-art(aria-hidden="true")
+      span.art-icon.material-symbols-outlined= product.icon
+      span.art-word= product.categoryShort
+    .product-info
+      p.product-power= product.power
+      h3.product-name
+        a(href="/products/" + product.slug)= product.name
+      p.product-blurb= product.description
+      .product-meta
+        span.price= formatPrice(product.price)
+        span.difficulty
+          span.pips(aria-hidden="true")
+            each n in [1, 2, 3]
+              i(class={ on: n <= product.level })
+          = product.difficulty

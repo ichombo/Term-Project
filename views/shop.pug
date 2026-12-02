@@ -1,25 +1,35 @@
 extends layout
+include partials/product-card
 
 block content
   section.page-intro
     p.eyebrow EXPLORE ETHEREAL
-    h1 The collection
-    p Find an instrument and discover the ability hidden within its sound.
+    h1= activeCategory ? activeCategory.name : "The collection"
+    p Every instrument holds a power. The more you master it, the stronger it becomes.
+
   section.content-section
+    nav.category-filter(aria-label="Product categories")
+      a.category-chip(href="/shop" class={ "is-active": !activeCategory } aria-current=(!activeCategory ? "page" : undefined))
+        | All
+        span.chip-count= totalCount
+      each category in categories
+        - const isActive = activeCategory && activeCategory.slug === category.slug
+        a.category-chip(href="/shop?category=" + category.slug class={ "is-active": isActive } aria-current=(isActive ? "page" : undefined))
+          = category.short
+          span.chip-count= category.count
+
     .shop-toolbar
-      p Showing #{products.length} starter products
-      label.sr-only(for="product-search") Search products
-      input#product-search(type="search" placeholder="Search instruments...")
+      p#result-count(aria-live="polite") Showing #{products.length} instruments
+      .search-field
+        span.material-symbols-outlined(aria-hidden="true") search
+        label.sr-only(for="product-search") Search products
+        input#product-search(type="search" placeholder="Search by name or power...")
+
+    h2.sr-only Products
     .product-grid
       each product in products
-        article.product-card
-          a.product-art(class=product.art href="/products/" + product.slug)
-            span.art-star ✦
-            span.art-word ETHEREAL
-          .product-info
-            p.product-power= product.power
-            h2
-              a(href="/products/" + product.slug)= product.name
-            p.price $#{product.price}
-            a.small-link(href="/products/" + product.slug) View details →
-  p.build-note Starter version: add the remaining instruments to app.js.
+        +productCard(product)
+    p#empty-state.empty-state(hidden) No instruments match your search.
+
+block scripts
+  script(src="/js/shop.js")

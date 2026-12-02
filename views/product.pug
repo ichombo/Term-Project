@@ -1,15 +1,64 @@
 extends layout
+include partials/product-card
 
 block content
-  section.product-detail
-    .product-detail-art(class=product.art)
-      span.art-star ✦
-      span.art-word= product.name
-    .product-detail-copy
-      p.eyebrow= product.category
-      h1= product.name
-      p.product-power Power: #{product.power}
-      p.detail-description= product.description
-      p.detail-price $#{product.price}
-      button.button(type="button") Add to cart
-      p.build-note Front-end mockup only. The cart is not connected yet.
+  .product-page(style="--glow: " + product.glow)
+    section.product-detail
+      .product-detail-art(aria-hidden="true")
+        span.art-icon.material-symbols-outlined= product.icon
+        span.art-word= product.categoryName
+      .product-detail-copy
+        a.back-link(href="/shop?category=" + product.category)
+          span.material-symbols-outlined(aria-hidden="true") arrow_back
+          | All #{product.categoryName.toLowerCase()}
+        p.eyebrow= product.categoryName
+        h1= product.name
+        p.detail-power
+          span.material-symbols-outlined(aria-hidden="true")= product.icon
+          | #{product.power}
+        p.detail-description= product.description
+        dl.detail-specs
+          div
+            dt Instrument
+            dd= product.type
+          div
+            dt Difficulty
+            dd= product.difficulty
+          div
+            dt Power levels
+            dd I · II · III
+        .detail-purchase
+          p.detail-price= formatPrice(product.price)
+          button.button(type="button")
+            span.material-symbols-outlined(aria-hidden="true") shopping_cart
+            | Add to cart
+        p.build-note Front-end mockup only. The cart is not connected yet.
+
+    section.content-section
+      .section-heading
+        div
+          p.eyebrow MASTERY PATH
+          h2 Power grows as you play
+      ol.mastery-levels
+        li
+          span.level-numeral I
+          h3 Awaken
+          p Simple melodies bring out the first sparks of #{product.power.toLowerCase()}. Effects are gentle and brief.
+        li
+          span.level-numeral II
+          h3 Command
+          p With practice, the power answers when you call it, grows stronger, and lasts longer.
+        li
+          span.level-numeral III
+          h3 Ascend
+          p At full mastery, the #{product.name} reaches its peak. Few players ever get here.
+
+    section.content-section
+      .section-heading
+        div
+          p.eyebrow MORE FROM THIS FAMILY
+          h2 Other #{product.categoryName.toLowerCase()}
+        a.text-link(href="/shop?category=" + product.category) View all →
+      .product-grid
+        each item in relatedProducts
+          +productCard(item)

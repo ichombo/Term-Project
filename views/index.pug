@@ -1,4 +1,5 @@
 extends layout
+include partials/product-card
 
 block content
   section.hero
@@ -20,13 +21,4 @@ block content
       a.text-link(href="/shop") View all products →
     .product-grid
       each product in featuredProducts
-        article.product-card
-          a.product-art(class=product.art href="/products/" + product.slug aria-label="View " + product.name)
-            span.art-star ✦
-            span.art-word ETHEREAL
-          .product-info
-            p.product-power= product.power
-            h3
-              a(href="/products/" + product.slug)= product.name
-            p.price $#{product.price}
-            a.small-link(href="/products/" + product.slug) View details →
+        +productCard(product)
