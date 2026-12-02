@@ -54,8 +54,23 @@ a:hover {
 }
 
 .logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font: 700 30px var(--heading-font);
   letter-spacing: 3px;
+}
+
+/* "Sol de Dos Mundos" emblem: Mexica sun rays around an Andean chakana */
+.logo-emblem {
+  width: 42px;
+  height: 42px;
+  transition: transform 700ms ease;
+}
+
+/* Turns one ray on hover, like a sun dial */
+.logo:hover .logo-emblem {
+  transform: rotate(22.5deg);
 }
 
 .main-nav {
@@ -862,6 +877,16 @@ input {
 }
 
 @media(max-width:620px) {
+  .logo {
+    gap: 10px;
+    font-size: 26px;
+  }
+
+  .logo-emblem {
+    width: 34px;
+    height: 34px;
+  }
+
   .site-header {
     padding: 16px 20px;
     flex-wrap: wrap;

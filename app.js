@@ -12,6 +12,9 @@ app.set("views", path.join(__dirname, "public", "views"));
 
 // Don't let visitors download the raw .pug template files
 app.use("/views", (req, res) => res.status(404).send("Not found"));
+
+// Some browsers always ask for /favicon.ico, so point them to the logo folder
+app.get("/favicon.ico", (req, res) => res.redirect(301, "/images/logo/favicon.ico"));
 app.use(express.static(path.join(__dirname, "public")));
 
 // Available in every Pug template: formatPrice(1280) -> "$1,280"

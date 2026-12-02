@@ -78,6 +78,7 @@ public/
   css/style.css             All site styles (design tokens at the top)
   js/shop.js                Live search on the shop page (the only browser JavaScript)
   images/products/          One illustration per product (named after its slug)
+  images/logo/              Logo emblem and browser-tab icons (favicon)
   views/                    Pug templates
     layout.pug              Shared page layout (head, navbar, footer)
     index.pug               Home page
@@ -166,3 +167,20 @@ All product information lives in [`data/products.js`](data/products.js). Each pr
 | Product Columns | 4 desktop / 2 tablet |
 
 Each product also has its own **glow color**, which tints its artwork, power text, and hover effects. The tokens above are defined as CSS variables at the top of [`public/css/style.css`](public/css/style.css).
+
+### Logo: Sol de Dos Mundos (Sun of Two Worlds)
+
+The logo emblem blends Mexican and Ecuadorian traditions:
+
+- **Mexico:** the radial rings and rays of the Mexica Sun Stone, in marigold and rosa mexicano
+- **Ecuador:** the chakana, the Andean stepped cross that links the worlds, in turquoise
+- **ETHEREAL:** the four-point star from the home page, at the center
+
+| **Logo color** | **Value** |
+|---|---|
+| Marigold | `#F5A524` |
+| Rosa mexicano | `#FF3E9A` |
+| Andean turquoise | `#2EC4B6` |
+| ETHEREAL violet | `#A78BFA` |
+
+Files are in [`public/images/logo/`](public/images/logo/): `ethereal-emblem.svg` (navbar logo), and `favicon.svg`, `favicon.ico`, and `apple-touch-icon.png` (a simplified version for browser tabs and phone home screens).

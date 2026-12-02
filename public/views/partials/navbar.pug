@@ -1,5 +1,7 @@
 header.site-header
-  a.logo(href="/") ETHEREAL
+  a.logo(href="/" aria-label="ETHEREAL home")
+    img.logo-emblem(src="/images/logo/ethereal-emblem.svg" alt="" width="42" height="42")
+    span.logo-word ETHEREAL
   nav.main-nav(aria-label="Main navigation")
     a(href="/" class={ "is-active": currentPath === "/" }) Home
     a(href="/shop" class={ "is-active": currentPath.startsWith("/shop") || currentPath.startsWith("/products") }) Shop
