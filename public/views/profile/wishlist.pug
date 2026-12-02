@@ -1,0 +1,15 @@
+extends ../layout
+include ../partials/product-card
+
+block content
+  section.page-intro
+    p.eyebrow YOUR ACCOUNT
+    h1 Wishlist
+    p Instruments you're keeping an eye on.
+  section.content-section.profile-section
+    include ../partials/profile-nav
+    h2.sr-only Saved instruments
+    .product-grid
+      each product in products
+        +productCard(product)
+  p.build-note Sample wishlist. Nothing is saved.

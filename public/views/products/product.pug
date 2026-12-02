@@ -1,5 +1,5 @@
-extends layout
-include partials/product-card
+extends ../layout
+include ../partials/product-card
 
 block content
   .product-page(style="--glow: " + product.glow)
@@ -30,10 +30,12 @@ block content
             dd I · II · III
         .detail-purchase
           p.detail-price= formatPrice(product.price)
-          button.button(type="button")
-            span.material-symbols-outlined(aria-hidden="true") shopping_cart
-            | Add to cart
-        p.build-note Front-end mockup only. The cart is not connected yet.
+          form.add-to-cart(action="/cart" method="get")
+            input(type="hidden" name="add" value=product.slug)
+            button.button(type="submit")
+              span.material-symbols-outlined(aria-hidden="true") shopping_cart
+              | Add to cart
+        p.build-note Front-end mockup only. Items are not saved to your cart.
 
     section.content-section
       .section-heading

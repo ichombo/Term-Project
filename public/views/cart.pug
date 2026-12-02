@@ -1,0 +1,47 @@
+extends layout
+
+block content
+  section.page-intro
+    p.eyebrow YOUR CART
+    h1 Shopping cart
+    p Review your instruments before checkout.
+  section.content-section.cart-layout
+    .cart-items
+      if added
+        p.notice(role="status")
+          span.material-symbols-outlined(aria-hidden="true") check_circle
+          | #{added.name} was added to your cart.
+      h2.sr-only Items in your cart
+      each item in items
+        article.cart-item(style="--glow: " + item.glow)
+          a.cart-thumb(href="/products/" + item.slug)
+            img(src=item.image alt=item.name width="96" height="96")
+          .cart-item-info
+            p.product-power= item.power
+            h3
+              a(href="/products/" + item.slug)= item.name
+            p.muted #{item.type} · #{item.difficulty}
+          .cart-item-qty
+            span.order-label Qty
+            strong= item.quantity
+          p.cart-item-price= formatPrice(item.price * item.quantity)
+    aside.cart-summary
+      h2 Order summary
+      dl
+        div
+          dt Items
+          dd= itemCount
+        div
+          dt Subtotal
+          dd= formatPrice(subtotal)
+        div
+          dt Shipping
+          dd Free
+        div.cart-total
+          dt Total
+          dd= formatPrice(subtotal)
+      button.button(type="button" disabled)
+        span.material-symbols-outlined(aria-hidden="true") lock
+        | Checkout
+      a.text-link(href="/shop") ← Continue shopping
+      p.build-note Front-end mockup. Checkout is not connected yet.

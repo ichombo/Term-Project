@@ -6,11 +6,14 @@ block content
       p.eyebrow WELCOME BACK
       h1 Login
       p Access your ETHEREAL account.
-      form(action="#" method="post")
+      form(action="/login" method="post")
         label(for="email") Email address
-        input#email(type="email" name="email" placeholder="you@example.com" required)
+        input#email(type="email" name="email" placeholder="you@example.com" autocomplete="email" required)
         label(for="password") Password
-        input#password(type="password" name="password" placeholder="Enter your password" required)
+        input#password(type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required)
         button.button(type="submit") Log in
-      p.form-help Registration can be added here later.
-      p.build-note Demo form only — authentication is not connected.
+      p.form-help
+        | New to ETHEREAL?
+        |
+        a.text-link(href="/register") Create an account
+      p.build-note Demo form only. Any email and password will open the sample profile.

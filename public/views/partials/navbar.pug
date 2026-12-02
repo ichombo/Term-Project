@@ -1,9 +1,9 @@
 header.site-header
   a.logo(href="/") ETHEREAL
   nav.main-nav(aria-label="Main navigation")
-    a(href="/") Home
-    a(href="/shop") Shop
-    a(href="/profile") Profile
-    a(href="/login") Login
-    a.cart-link(href="/shop" aria-label="Cart")
+    a(href="/" class={ "is-active": currentPath === "/" }) Home
+    a(href="/shop" class={ "is-active": currentPath.startsWith("/shop") || currentPath.startsWith("/products") }) Shop
+    a(href="/profile" class={ "is-active": currentPath.startsWith("/profile") }) Profile
+    a(href="/login" class={ "is-active": currentPath === "/login" || currentPath === "/register" }) Login
+    a.cart-link(href="/cart" aria-label="Cart" class={ "is-active": currentPath === "/cart" })
       span.material-symbols-outlined(aria-hidden="true") shopping_cart

@@ -1,0 +1,44 @@
+extends ../layout
+
+block content
+  section.page-intro
+    p.eyebrow YOUR ACCOUNT
+    h1 Account settings
+    p Update your personal information, password, and email preferences.
+  section.content-section.profile-section
+    include ../partials/profile-nav
+    if saved
+      p.notice(role="status")
+        span.material-symbols-outlined(aria-hidden="true") check_circle
+        | Your changes were saved. (Demo only — nothing is stored.)
+    form.settings-form(action="/profile/settings" method="post")
+      fieldset.settings-card
+        legend Personal information
+        .field-row
+          .field
+            label(for="name") Full name
+            input#name(type="text" name="name" value=account.name autocomplete="name")
+          .field
+            label(for="email") Email address
+            input#email(type="email" name="email" value=account.email autocomplete="email")
+      fieldset.settings-card
+        legend Password
+        .field-row
+          .field
+            label(for="current-password") Current password
+            input#current-password(type="password" name="currentPassword" autocomplete="current-password")
+          .field
+            label(for="new-password") New password
+            input#new-password(type="password" name="newPassword" autocomplete="new-password")
+      fieldset.settings-card
+        legend Email preferences
+        label.checkbox
+          input(type="checkbox" name="newsletter" checked)
+          | Tell me about new instruments
+        label.checkbox
+          input(type="checkbox" name="masteryTips")
+          | Send mastery tips for the instruments I own
+      .form-actions
+        button.button(type="submit") Save changes
+        a.text-link(href="/profile") Cancel
+  p.build-note Demo form only. Changes are not saved.

@@ -1,16 +1,31 @@
 const express = require("express");
 const path = require("path");
 const { products, categories } = require("./data/products");
+const { account, orders, wishlist, cart } = require("./data/account");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Pug templates live in public/views
 app.set("view engine", "pug");
-app.set("views", path.join(__dirname, "views"));
+app.set("views", path.join(__dirname, "public", "views"));
+
+// Don't let visitors download the raw .pug template files
+app.use("/views", (req, res) => res.status(404).send("Not found"));
 app.use(express.static(path.join(__dirname, "public")));
 
 // Available in every Pug template: formatPrice(1280) -> "$1,280"
 app.locals.formatPrice = (price) => "$" + price.toLocaleString("en-US");
+
+// Lets the navbar highlight the page you're on
+app.use((req, res, next) => {
+  res.locals.currentPath = req.path;
+  next();
+});
+
+const findProduct = (slug) => products.find((p) => p.slug === slug);
+
+// ---------- Home and shop ----------
 
 app.get("/", (req, res) => {
   res.render("index", {
@@ -36,7 +51,7 @@ app.get("/shop", (req, res) => {
 });
 
 app.get("/products/:slug", (req, res) => {
-  const product = products.find((p) => p.slug === req.params.slug);
+  const product = findProduct(req.params.slug);
   if (!product) {
     return res.status(404).send("Product not found");
   }
@@ -45,15 +60,91 @@ app.get("/products/:slug", (req, res) => {
     (p) => p.category === product.category && p.slug !== product.slug
   );
 
-  res.render("product", { title: product.name, product, relatedProducts });
+  res.render("products/product", { title: product.name, product, relatedProducts });
 });
 
-app.get("/profile", (req, res) => {
-  res.render("profile", { title: "Profile" });
+// ---------- Cart ----------
+
+// /cart?add=phoenix-violin shows the cart with that instrument added
+app.get("/cart", (req, res) => {
+  const items = cart.map((item) => ({ ...findProduct(item.slug), quantity: item.quantity }));
+  const added = findProduct(req.query.add);
+
+  if (added) {
+    const existing = items.find((item) => item.slug === added.slug);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      items.unshift({ ...added, quantity: 1 });
+    }
+  }
+
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  res.render("cart", { title: "Cart", items, added, subtotal, itemCount });
 });
+
+// ---------- Account ----------
 
 app.get("/login", (req, res) => {
   res.render("login", { title: "Login" });
+});
+
+// Demo only: any login goes straight to the profile page
+app.post("/login", (req, res) => {
+  res.redirect("/profile");
+});
+
+app.get("/register", (req, res) => {
+  res.render("register", { title: "Create account" });
+});
+
+// Demo only: no account is created
+app.post("/register", (req, res) => {
+  res.redirect("/profile");
+});
+
+app.get("/profile", (req, res) => {
+  res.render("profile", {
+    title: "Profile",
+    account,
+    orderCount: orders.length,
+    wishlistCount: wishlist.length,
+    activeTab: "overview",
+  });
+});
+
+app.get("/profile/orders", (req, res) => {
+  const orderDetails = orders.map((order) => {
+    const items = order.items.map(findProduct);
+    const total = items.reduce((sum, item) => sum + item.price, 0);
+    return { ...order, items, total };
+  });
+
+  res.render("profile/orders", { title: "My orders", orders: orderDetails, activeTab: "orders" });
+});
+
+app.get("/profile/wishlist", (req, res) => {
+  res.render("profile/wishlist", {
+    title: "Wishlist",
+    products: wishlist.map(findProduct),
+    activeTab: "wishlist",
+  });
+});
+
+app.get("/profile/settings", (req, res) => {
+  res.render("profile/settings", {
+    title: "Account settings",
+    account,
+    saved: req.query.saved === "1",
+    activeTab: "settings",
+  });
+});
+
+// Demo only: shows a "saved" message but stores nothing
+app.post("/profile/settings", (req, res) => {
+  res.redirect("/profile/settings?saved=1");
 });
 
 app.listen(PORT, () => {

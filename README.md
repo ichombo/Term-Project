@@ -14,9 +14,13 @@ ETHEREAL is a fictional online store for magical musical instruments. Each instr
 - **Shop** with all 25 instruments, category filters, and a live search by name, power, or instrument type
 - **Product pages** with the instrument's power, description, type, difficulty, price, a three-level "mastery path," and related instruments from the same category
 - **Illustrated artwork** for every instrument, each in its own glow color
-- **Sticky navigation bar** with a glass effect and a cart icon
-- **Login** and **Profile** pages (front-end mockups)
+- **Sticky navigation bar** with a glass effect, a cart icon, and the current page highlighted
+- **Cart** page with an order summary ("Add to cart" on any product page adds it)
+- **Profile** with Orders, Wishlist, and Settings pages
+- **Login** and **Create account** pages
 - **Responsive layout** for desktop, tablet, and phone
+
+The cart, account, and form pages are front-end mockups that use sample data.
 
 ## Built With
 
@@ -45,37 +49,56 @@ You need [Node.js](https://nodejs.org/) version 20 or newer.
 
 ## Pages
 
-| Page | Address |
-|---|---|
-| Home | `/` |
-| Shop (all instruments) | `/shop` |
-| Shop (one category) | `/shop?category=strings` |
-| Product | `/products/phoenix-violin` |
-| Profile | `/profile` |
-| Login | `/login` |
+| Page | Address | Template |
+|---|---|---|
+| Home | `/` | `index.pug` |
+| Shop (all instruments) | `/shop` | `shop.pug` |
+| Shop (one category) | `/shop?category=strings` | `shop.pug` |
+| Product (25 pages) | `/products/phoenix-violin` | `products/product.pug` |
+| Cart | `/cart` | `cart.pug` |
+| Profile | `/profile` | `profile.pug` |
+| Orders | `/profile/orders` | `profile/orders.pug` |
+| Wishlist | `/profile/wishlist` | `profile/wishlist.pug` |
+| Account settings | `/profile/settings` | `profile/settings.pug` |
+| Login | `/login` | `login.pug` |
+| Create account | `/register` | `register.pug` |
 
-Category values for the shop: `strings`, `wind`, `keyboard`, `percussion`, `special`.
+Templates are in `public/views/`. Category values for the shop: `strings`, `wind`, `keyboard`, `percussion`, `special`.
 
 ## Project Structure
 
+All site files are inside `public/`, organized by type:
+
 ```
-app.js                    Express server and page routes
-data/products.js          All products and categories
+app.js                      Express server and page routes
+data/
+  products.js               All products and categories
+  account.js                Sample account, orders, wishlist, and cart
 public/
-  css/style.css           All site styles (design tokens at the top)
-  js/shop.js              Live search on the shop page
-  images/products/        One illustration per product (named after its slug)
-views/
-  layout.pug              Shared page layout (head, navbar, footer)
-  index.pug               Home page
-  shop.pug                Shop page
-  product.pug             Product detail page
-  profile.pug             Profile page
-  login.pug               Login page
-  partials/
-    navbar.pug            Navigation bar
-    product-card.pug      Reusable product card (used on home, shop, and product pages)
+  css/style.css             All site styles (design tokens at the top)
+  js/shop.js                Live search on the shop page (the only browser JavaScript)
+  images/products/          One illustration per product (named after its slug)
+  views/                    Pug templates
+    layout.pug              Shared page layout (head, navbar, footer)
+    index.pug               Home page
+    shop.pug                Shop page
+    cart.pug                Shopping cart
+    login.pug               Login page
+    register.pug            Create account page
+    profile.pug             Profile overview
+    products/
+      product.pug           Product page (one template for all 25 products)
+    profile/
+      orders.pug            Order history
+      wishlist.pug          Saved instruments
+      settings.pug          Account settings form
+    partials/
+      navbar.pug            Navigation bar
+      product-card.pug      Reusable product card
+      profile-nav.pug       Tabs shared by the profile pages
 ```
+
+The server blocks direct access to the `.pug` files, so visitors only ever see the finished HTML pages.
 
 ## The Collection
 
@@ -110,11 +133,12 @@ All product information lives in [`data/products.js`](data/products.js). Each pr
 ```
 
 - **Images:** each product uses `public/images/products/<slug>.svg`. To use a different picture, add the file to that folder and add an `image` field to the product, for example `image: "/images/products/my-violin.png"`.
-- **Icons:** the `icon` must be a [Material Symbols](https://fonts.google.com/icons) name. A new icon name must also be added to the `icon_names` list in [`views/layout.pug`](views/layout.pug), which is kept in A–Z order.
+- **Icons:** the `icon` must be a [Material Symbols](https://fonts.google.com/icons) name. A new icon name must also be added to the `icon_names` list in [`public/views/layout.pug`](public/views/layout.pug), which is kept in A–Z order.
 
 ## Current Limitations
 
-- The cart, login, and profile pages are front-end mockups. "Add to cart" and "Log in" do not save anything yet.
+- The cart, login, create account, and profile pages are front-end mockups. They use the sample data in `data/account.js` and do not save anything.
+- Any email and password on the login page opens the sample profile.
 - Prices and difficulty levels are placeholders.
 
 ---

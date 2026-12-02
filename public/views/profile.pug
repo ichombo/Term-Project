@@ -5,26 +5,31 @@ block content
     p.eyebrow YOUR ACCOUNT
     h1 My profile
     p Manage your account and keep track of your instruments.
-  section.profile-layout
-    .profile-card
-      .avatar S
-      h2 Susana Zavala
-      p.muted susana@example.com
-      a.text-link(href="/login") Log out
-    .profile-options
-      a.profile-option(href="#orders")
-        span.option-icon ♧
-        span
-          strong My orders
-          small View your previous purchases.
-      a.profile-option(href="#settings")
-        span.option-icon ⚙
-        span
-          strong Account settings
-          small Update your personal information.
-      a.profile-option(href="#wishlist")
-        span.option-icon ♡
-        span
-          strong Wishlist
-          small Keep products you like in one place.
+  section.content-section.profile-section
+    include partials/profile-nav
+    .profile-layout
+      .profile-card
+        .avatar= account.initials
+        h2= account.name
+        p.muted= account.email
+        p.muted.member-since Member since #{account.memberSince}
+        a.text-link.logout-link(href="/login")
+          span.material-symbols-outlined(aria-hidden="true") logout
+          | Log out
+      .profile-options
+        a.profile-option(href="/profile/orders")
+          span.option-icon.material-symbols-outlined(aria-hidden="true") receipt_long
+          span
+            strong My orders
+            small #{orderCount} orders · View your previous purchases.
+        a.profile-option(href="/profile/wishlist")
+          span.option-icon.material-symbols-outlined(aria-hidden="true") favorite
+          span
+            strong Wishlist
+            small #{wishlistCount} instruments saved · Keep products you like in one place.
+        a.profile-option(href="/profile/settings")
+          span.option-icon.material-symbols-outlined(aria-hidden="true") settings
+          span
+            strong Account settings
+            small Update your personal information and password.
   p.build-note Sample profile information. No account data is stored.

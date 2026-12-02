@@ -1,0 +1,23 @@
+extends layout
+
+block content
+  section.form-page
+    .form-card
+      p.eyebrow JOIN ETHEREAL
+      h1 Create account
+      p Start your collection and track your mastery.
+      form(action="/register" method="post")
+        label(for="name") Full name
+        input#name(type="text" name="name" placeholder="Your name" autocomplete="name" required)
+        label(for="email") Email address
+        input#email(type="email" name="email" placeholder="you@example.com" autocomplete="email" required)
+        label(for="password") Password
+        input#password(type="password" name="password" placeholder="Create a password" autocomplete="new-password" required)
+        label(for="confirm-password") Confirm password
+        input#confirm-password(type="password" name="confirmPassword" placeholder="Type it again" autocomplete="new-password" required)
+        button.button(type="submit") Create account
+      p.form-help
+        | Already have an account?
+        |
+        a.text-link(href="/login") Log in
+      p.build-note Demo form only. Accounts are not saved.

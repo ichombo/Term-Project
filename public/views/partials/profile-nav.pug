@@ -1,0 +1,6 @@
+//- Tabs shared by the profile pages. Each route passes activeTab.
+nav.profile-tabs(aria-label="Account pages")
+  a(href="/profile" class={ "is-active": activeTab === "overview" } aria-current=(activeTab === "overview" ? "page" : undefined)) Overview
+  a(href="/profile/orders" class={ "is-active": activeTab === "orders" } aria-current=(activeTab === "orders" ? "page" : undefined)) Orders
+  a(href="/profile/wishlist" class={ "is-active": activeTab === "wishlist" } aria-current=(activeTab === "wishlist" ? "page" : undefined)) Wishlist
+  a(href="/profile/settings" class={ "is-active": activeTab === "settings" } aria-current=(activeTab === "settings" ? "page" : undefined)) Settings

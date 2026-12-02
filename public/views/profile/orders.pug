@@ -1,0 +1,34 @@
+extends ../layout
+
+block content
+  section.page-intro
+    p.eyebrow YOUR ACCOUNT
+    h1 My orders
+    p Track your purchases and revisit your instruments.
+  section.content-section.profile-section
+    include ../partials/profile-nav
+    .order-list
+      each order in orders
+        article.order-card
+          .order-header
+            div
+              span.order-label Order
+              strong= order.number
+            div
+              span.order-label Placed
+              strong= order.date
+            div
+              span.order-label Total
+              strong= formatPrice(order.total)
+            span.order-status(class="status-" + order.status.toLowerCase())
+              span.material-symbols-outlined(aria-hidden="true")= order.status === "Delivered" ? "check_circle" : "local_shipping"
+              = order.status
+          ul.order-items
+            each item in order.items
+              li(style="--glow: " + item.glow)
+                img(src=item.image alt="" width="56" height="56")
+                div
+                  a(href="/products/" + item.slug)= item.name
+                  p.order-item-power= item.power
+                span.order-item-price= formatPrice(item.price)
+  p.build-note Sample orders. No purchases are stored.
