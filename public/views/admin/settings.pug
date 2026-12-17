@@ -1,0 +1,23 @@
+extends layout
+
+block adminContent
+  form.settings-form(action="/admin/settings" method="post")
+    input(type="hidden" name="formToken" value=formToken)
+    fieldset.settings-card
+      legend Customer accounts
+      label.checkbox
+        input(type="checkbox" name="registrationOpen" checked=Boolean(values.registrationOpen))
+        | Allow new registrations
+      p.admin-description Existing customers can still sign in when registration is paused.
+    fieldset.settings-card
+      legend Storefront
+      .field
+        label(for="store-announcement") Announcement
+        textarea#store-announcement(name="announcement" rows="3" maxlength="200" aria-describedby="announcement-help")= values.announcement
+        small#announcement-help.admin-description Shown above storefront pages when filled in.
+      .field
+        label(for="support-email") Customer support email
+        input#support-email(type="email" name="supportEmail" value=values.supportEmail maxlength="254" aria-describedby="support-help")
+        small#support-help.admin-description Adds a contact link to the storefront footer.
+    .form-actions
+      button.button(type="submit") Save settings

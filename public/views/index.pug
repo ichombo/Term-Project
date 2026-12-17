@@ -13,12 +13,13 @@ block content
       span.hero-symbol ✧
       span.hero-art-label YOUR POWER, YOUR SOUND
 
-  section.content-section
-    .section-heading
-      div
-        p.eyebrow THE COLLECTION
-        h2 Featured instruments
-      a.text-link(href="/shop") View all products →
-    .product-grid
-      each product in featuredProducts
-        +productCard(product)
+  if featuredProducts.length
+    section.content-section
+      .section-heading
+        div
+          p.eyebrow THE COLLECTION
+          h2 Featured instruments
+        a.text-link(href="/shop") View all products →
+      .product-grid
+        each product in featuredProducts
+          +productCard(product)

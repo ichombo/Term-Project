@@ -10,7 +10,7 @@ ETHEREAL is a fictional online store for magical musical instruments. Each instr
 
 ## Features
 
-- **Home page** with a hero section and four featured instruments
+- **Home page** with a hero section and a selection of featured instruments
 - **Shop** with all 25 instruments, category filters, and a live search by name, power, or instrument type
 - **Product pages** with the instrument's power, description, type, difficulty, price, a three-level "mastery path," and related instruments from the same category
 - **Illustrated artwork** for every instrument, each in its own glow color
@@ -18,6 +18,7 @@ ETHEREAL is a fictional online store for magical musical instruments. Each instr
 - **Cart** page with an order summary ("Add to cart" on any product page adds it)
 - **Profile** with Orders, Wishlist, and Settings pages
 - **Login** and **Create account** pages
+- **Admin dashboard** with account access, featured instruments, and storefront settings
 - **Responsive layout** for desktop, tablet, and phone
 
 Accounts, profile settings, and wishlists are stored in SQLite. The cart and order history use sample data.
@@ -69,8 +70,27 @@ You need [Node.js](https://nodejs.org/) version 22 or newer.
 | Account settings | `/profile/settings` | `profile/settings.pug` |
 | Login | `/login` | `login.pug` |
 | Create account | `/register` | `register.pug` |
+| Admin dashboard | `/admin` | `admin/index.pug` |
+| Registered users | `/admin/users` | `admin/users.pug` |
+| Featured instruments | `/admin/catalog` | `admin/catalog.pug` |
+| Store settings | `/admin/settings` | `admin/settings.pug` |
 
 Templates are in `public/views/`. Category values for the shop: `strings`, `wind`, `keyboard`, `percussion`, `special`.
+
+## Admin Dashboard
+
+1. Start the app and register the account you want to use as an administrator.
+2. From the project folder, grant it access using the same database as the server.
+
+   ```sh
+   npm run admin:grant -- your-email@example.com
+   ```
+
+3. Sign in again and open **Admin** in the navigation or visit `/admin`.
+
+- **Users** lets you search by name or email, set a role, and suspend or reactivate accounts. A change in role or status ends the account's existing sessions. Ask another administrator to change your own access.
+- **Catalog** controls which instruments appear in the home page's featured section.
+- **Store settings** controls new registrations, the storefront announcement, and the support email link. Pausing registration keeps sign-in available for existing customers.
 
 ## Project Structure
 
@@ -82,11 +102,18 @@ data/
 db/
   database.js               SQLite connection and initialization
   schema.sql                Users and wishlist tables
+  migrations/               Database upgrades for roles and store settings
+middleware/
+  account-access.js         Shared sign-in and form checks
 models/
   users.js                  Account queries and password hashing
   wishlist.js               Wishlist queries scoped by user
+  store.js                  Store settings and featured products
 routes/
   account.js                Session, profile, and form routes
+  admin.js                  Administration pages and updates
+scripts/
+  grant-admin.js            Grants admin access to a registered account
 public/
   css/style.css             All site styles (design tokens at the top)
   js/shop.js                Live search on the shop page (the only browser JavaScript)
@@ -106,6 +133,7 @@ public/
       orders.pug            Order history
       wishlist.pug          Saved instruments
       settings.pug          Account settings form
+    admin/                  Dashboard, users, catalog, and store settings
     partials/
       navbar.pug            Navigation bar
       product-card.pug      Reusable product card

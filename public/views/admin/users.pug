@@ -1,0 +1,43 @@
+extends layout
+
+block adminContent
+  form.admin-search(action="/admin/users" method="get" role="search")
+    .field
+      label(for="user-search") Search by name or email
+      input#user-search(type="search" name="q" value=query maxlength="254")
+    button.button(type="submit") Search
+    if query
+      a.text-link(href="/admin/users") Clear search
+  if users.length
+    .admin-table-scroll(role="region" aria-label="Registered users" tabindex="0")
+      table.admin-table
+        thead
+          tr
+            th(scope="col") Account
+            th(scope="col") Joined
+            th(scope="col") Access
+        tbody
+          each user in users
+            tr
+              th(scope="row")
+                strong= user.name
+                small= user.email
+              td
+                time(datetime=user.createdAt)= new Date(user.createdAt).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
+              td
+                if user.id === currentUser.id
+                  span.admin-status Your admin account
+                else
+                  form.admin-access-form(action="/admin/users/" + user.id + "/access" method="post" aria-label="Account access for " + user.email)
+                    input(type="hidden" name="formToken" value=formToken)
+                    if query
+                      input(type="hidden" name="q" value=query)
+                    select(name="role" aria-label="Role for " + user.email)
+                      option(value="customer" selected=user.role === 'customer') Customer
+                      option(value="admin" selected=user.role === 'admin') Admin
+                    select(name="status" aria-label="Status for " + user.email class={ 'is-suspended': user.suspended })
+                      option(value="active" selected=!user.suspended) Active
+                      option(value="suspended" selected=Boolean(user.suspended)) Suspended
+                    button.button.admin-button(type="submit" aria-label="Save access for " + user.email) Save
+  else
+    p.empty-state= query ? 'No accounts match your search.' : 'No registered users yet.'

@@ -3,6 +3,7 @@ const session = require("express-session");
 const { randomBytes } = require("node:crypto");
 const users = require("../models/users");
 const wishlist = require("../models/wishlist");
+const { requireLogin, requireFormToken, formValue } = require("../middleware/account-access");
 const { orders } = require("../data/account");
 const { findProduct } = require("../data/products");
 
@@ -19,24 +20,15 @@ router.use(session({
 
 router.use((req, res, next) => {
   if (req.session.userId) {
-    res.locals.currentUser = users.getUserById(req.session.userId);
-    res.locals.formToken = req.session.formToken;
     res.set("Cache-Control", "no-store");
+    const user = users.getUserById(req.session.userId);
+    if (user && !user.suspended && user.sessionVersion === req.session.userVersion) {
+      res.locals.currentUser = user;
+      res.locals.formToken = req.session.formToken;
+    }
   }
   next();
 });
-
-function requireLogin(req, res, next) {
-  if (!res.locals.currentUser) {
-    return res.redirect(req.method === "POST" ? 303 : 302, "/login");
-  }
-  next();
-}
-
-function formValue(body, name) {
-  const value = body?.[name];
-  return typeof value === "string" ? value : "";
-}
 
 function showAccountForm(req, res, template, form) {
   req.session.formToken ||= randomBytes(32).toString("hex");
@@ -44,24 +36,18 @@ function showAccountForm(req, res, template, form) {
   return res.render(template, { ...form, formToken: req.session.formToken });
 }
 
-function requireFormToken(req, res, next) {
-  res.set("Cache-Control", "no-store");
-  if (!req.session.formToken || formValue(req.body, "formToken") !== req.session.formToken) {
-    return res.status(403).send("This form expired. Reload the page and try again.");
-  }
-  res.locals.formToken = req.session.formToken;
-  next();
-}
-
 function startSession(req, res, next, userId) {
+  const user = users.getUserById(userId);
+  if (!user || user.suspended) return res.redirect(303, "/login");
   // Rotate the session ID after authentication.
   req.session.regenerate((error) => {
     if (error) return next(error);
     req.session.userId = userId;
+    req.session.userVersion = user.sessionVersion;
     req.session.formToken = randomBytes(32).toString("hex");
     req.session.save((saveError) => {
       if (saveError) return next(saveError);
-      res.redirect(303, "/profile");
+      res.redirect(303, user.role === "admin" ? "/admin" : "/profile");
     });
   });
 }
@@ -79,11 +65,20 @@ function validPassword(password) {
   return password.length >= 8 && Buffer.byteLength(password, "utf8") <= 72;
 }
 
-router.get("/register", (req, res) => {
+function showRegistrationClosed(res) {
+  return res.status(403).render("register", { title: "Create account", registrationClosed: true });
+}
+
+function requireRegistrationOpen(req, res, next) {
+  if (!res.locals.storeSettings.registrationOpen) return showRegistrationClosed(res);
+  next();
+}
+
+router.get("/register", requireRegistrationOpen, (req, res) => {
   showAccountForm(req, res, "register", { title: "Create account", errors: [], values: {} });
 });
 
-router.post("/register", requireFormToken, (req, res, next) => {
+router.post("/register", requireRegistrationOpen, requireFormToken, (req, res, next) => {
   const name = formValue(req.body, "name").trim();
   const email = formValue(req.body, "email").trim().toLowerCase();
   const password = formValue(req.body, "password");
@@ -95,6 +90,7 @@ router.post("/register", requireFormToken, (req, res, next) => {
   if (errors.length === 0) {
     try {
       const userId = users.createUser(name, email, password);
+      if (!userId) return showRegistrationClosed(res);
       return startSession(req, res, next, userId);
     } catch (error) {
       if (error.code !== "SQLITE_CONSTRAINT_UNIQUE") throw error;

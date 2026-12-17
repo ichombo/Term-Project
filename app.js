@@ -2,7 +2,9 @@ const express = require("express");
 const path = require("path");
 const { products, categories, findProduct } = require("./data/products");
 const { cart } = require("./data/account");
+const store = require("./models/store");
 const accountRoutes = require("./routes/account");
+const adminRoutes = require("./routes/admin");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -24,20 +26,21 @@ app.use(express.urlencoded({ extended: false }));
 // Available in every Pug template: formatPrice(1280) -> "$1,280"
 app.locals.formatPrice = (price) => "$" + price.toLocaleString("en-US");
 
-// Lets the navbar highlight the page you're on
 app.use((req, res, next) => {
   res.locals.currentPath = req.path;
+  res.locals.storeSettings = store.getSettings();
   next();
 });
 
 app.use(accountRoutes);
+app.use("/admin", adminRoutes);
 
 // ---------- Home and shop ----------
 
 app.get("/", (req, res) => {
   res.render("index", {
     title: "Home",
-    featuredProducts: products.filter((p) => p.featured),
+    featuredProducts: store.getCatalog().filter((product) => product.featured),
   });
 });
 

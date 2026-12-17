@@ -18,7 +18,11 @@ html(lang="en")
   body
     include partials/navbar
     main
+      if storeSettings.announcement && !currentPath.startsWith('/admin')
+        p.store-announcement= storeSettings.announcement
       block content
     footer.site-footer
       p © 2026 ETHEREAL. Music beyond imagination.
+      if storeSettings.supportEmail
+        a.text-link(href="mailto:" + encodeURIComponent(storeSettings.supportEmail).replace('%40', '@')) Contact support
     block scripts

@@ -1132,6 +1132,267 @@ button.text-link:hover {
   padding-left: 24px;
 }
 
+/* ---------- Store administration ---------- */
+
+.store-announcement {
+  margin: 0;
+  padding: 10px 20px;
+  border-bottom: 1px solid #a78bfa33;
+  background: #211932;
+  color: var(--text);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  max-width: var(--container-width);
+  min-height: calc(100vh - var(--header-height) - 80px);
+  margin-inline: auto;
+}
+
+.admin-sidebar {
+  padding: 32px 16px;
+  border-right: 1px solid #ffffff1a;
+  background: var(--surface);
+}
+
+.admin-workspace,
+.admin-signed-in {
+  margin: 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.admin-workspace {
+  font: 700 23px/1.15 var(--heading-font);
+}
+
+.admin-signed-in {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.admin-nav {
+  display: grid;
+  gap: 4px;
+  margin-top: 26px;
+}
+
+.admin-nav a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--button-radius);
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+.admin-nav a:hover,
+.admin-nav a[aria-current="page"] {
+  border-color: #a78bfa3b;
+  background: #a78bfa1a;
+  color: var(--text);
+}
+
+.admin-nav .material-symbols-outlined {
+  color: var(--primary);
+  font-size: 18px;
+}
+
+.admin-content {
+  min-width: 0;
+  padding: 36px clamp(16px, 4vw, 44px) 56px;
+  background: radial-gradient(ellipse at top right, #1c162b, transparent 340px);
+}
+
+.admin-heading h1 {
+  margin-bottom: 22px;
+  font-size: clamp(36px, 5vw, 55px);
+}
+
+.admin-description {
+  color: var(--muted);
+}
+
+.admin-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 14px;
+}
+
+.admin-metric {
+  display: grid;
+  gap: 3px;
+  padding: 18px;
+  border: 1px solid #ffffff1f;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.admin-metric:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.admin-metric span,
+.admin-metric small,
+.admin-table small {
+  color: var(--muted);
+}
+
+.admin-metric strong {
+  font: 700 38px/1.1 var(--heading-font);
+}
+
+.admin-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-search .field {
+  flex: 1 1 190px;
+  max-width: 360px;
+}
+
+.admin-search .button,
+.admin-button {
+  margin-top: 0;
+}
+
+.admin-search .text-link {
+  align-self: center;
+}
+
+.admin-table-scroll {
+  overflow-x: auto;
+  border: 1px solid #ffffff1a;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #ffffff1a;
+}
+
+.admin-table thead {
+  background: var(--card);
+  color: var(--secondary);
+}
+
+.admin-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.admin-table small {
+  display: block;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.admin-table time {
+  white-space: nowrap;
+}
+
+.admin-access-form,
+.admin-product {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-access-form select,
+.admin-content textarea {
+  border: 1px solid #ffffff36;
+  border-radius: var(--button-radius);
+  background: var(--background);
+  color: var(--text);
+  font: 14px var(--body-font);
+}
+
+.admin-access-form select {
+  padding: 7px;
+}
+
+.admin-access-form .is-suspended {
+  border-color: #ffb4b488;
+}
+
+.admin-status {
+  color: var(--primary);
+  font-size: 13px;
+}
+
+.admin-button {
+  padding: 7px 12px;
+  background: transparent;
+  color: var(--primary);
+}
+
+.admin-button:hover {
+  background: #a78bfa20;
+}
+
+.admin-product img {
+  flex: 0 0 44px;
+  border-radius: var(--button-radius);
+  background: color-mix(in srgb, var(--glow) 20%, var(--card));
+}
+
+.admin-content textarea {
+  width: 100%;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.admin-content .settings-card .field + .field {
+  margin-top: 18px;
+}
+
+@media (max-width: 760px) {
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-sidebar {
+    padding-block: 16px 12px;
+    border-right: 0;
+    border-bottom: 1px solid #ffffff1a;
+  }
+
+  .admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 500px) {
+  .admin-access-form {
+    flex-wrap: wrap;
+    min-width: 104px;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding-inline: 8px;
+  }
+}
+
 .profile-option {
   transition: border-color var(--transition), transform var(--transition);
 }

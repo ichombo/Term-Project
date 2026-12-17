@@ -1,0 +1,19 @@
+extends ../layout
+
+block content
+  .admin-layout
+    aside.admin-sidebar
+      p.admin-workspace Store administration
+      p.admin-signed-in= currentUser.name
+      nav.admin-nav(aria-label="Administration")
+        each section in [{ key: 'overview', label: 'Overview', url: '/admin', icon: 'shield' }, { key: 'users', label: 'Users', url: '/admin/users', icon: 'lock' }, { key: 'catalog', label: 'Catalog', url: '/admin/catalog', icon: 'graphic_eq' }, { key: 'settings', label: 'Store settings', url: '/admin/settings', icon: 'settings' }]
+          a(href=section.url aria-current=(activeSection === section.key ? 'page' : undefined))
+            span.material-symbols-outlined(aria-hidden="true")= section.icon
+            = section.label
+    section.admin-content
+      header.admin-heading
+        h1= title
+      if notice
+        p.notice(role="status")= notice
+      include ../partials/form-errors
+      block adminContent
