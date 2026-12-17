@@ -49,16 +49,15 @@ router.post("/users/:id/access", requireFormToken, (req, res) => {
     return renderUsers(res.status(403), query, ["Another administrator must change your access."]);
   }
 
-  const role = formValue(req.body, "role");
   const status = formValue(req.body, "status");
-  if (!["customer", "admin"].includes(role) || !["active", "suspended"].includes(status)) {
-    return renderUsers(res.status(400), query, ["Choose a valid role and account status."]);
+  if (!["active", "suspended"].includes(status)) {
+    return renderUsers(res.status(400), query, ["Choose a valid account status."]);
   }
-  if (!users.updateAccess(actorId, id, role, status === "suspended")) {
+  if (!users.updateStatus(actorId, id, status === "suspended")) {
     return res.status(403).send("Administrator access is required.");
   }
 
-  req.session.adminNotice = "Account access updated.";
+  req.session.adminNotice = "Account status updated.";
   const search = query ? `?${new URLSearchParams({ q: query })}` : "";
   res.redirect(303, `/admin/users${search}`);
 });

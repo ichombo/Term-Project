@@ -3,6 +3,7 @@ const session = require("express-session");
 const { randomBytes } = require("node:crypto");
 const users = require("../models/users");
 const wishlist = require("../models/wishlist");
+const { getAdminIdentity } = require("../config/admins");
 const { requireLogin, requireFormToken, formValue } = require("../middleware/account-access");
 const { orders } = require("../data/account");
 const { findProduct } = require("../data/products");
@@ -25,6 +26,7 @@ router.use((req, res, next) => {
     if (user && !user.suspended && user.sessionVersion === req.session.userVersion) {
       res.locals.currentUser = user;
       res.locals.formToken = req.session.formToken;
+      res.locals.adminEmailLocked = Boolean(getAdminIdentity(user.email));
     }
   }
   next();
@@ -61,10 +63,6 @@ function profileErrors({ name, email }) {
   return errors;
 }
 
-function validPassword(password) {
-  return password.length >= 8 && Buffer.byteLength(password, "utf8") <= 72;
-}
-
 function showRegistrationClosed(res) {
   return res.status(403).render("register", { title: "Create account", registrationClosed: true });
 }
@@ -84,7 +82,8 @@ router.post("/register", requireRegistrationOpen, requireFormToken, (req, res, n
   const password = formValue(req.body, "password");
   const confirmPassword = formValue(req.body, "confirmPassword");
   const errors = profileErrors({ name, email });
-  if (!validPassword(password)) errors.push("Use at least 8 characters and at most 72 bytes for your password.");
+  if (getAdminIdentity(email)) errors.push("That email is unavailable.");
+  if (!users.validPassword(password)) errors.push("Use at least 8 characters and at most 72 bytes for your password.");
   if (password !== confirmPassword) errors.push("Your passwords do not match.");
 
   if (errors.length === 0) {
@@ -94,7 +93,7 @@ router.post("/register", requireRegistrationOpen, requireFormToken, (req, res, n
       return startSession(req, res, next, userId);
     } catch (error) {
       if (error.code !== "SQLITE_CONSTRAINT_UNIQUE") throw error;
-      errors.push("That email is already registered.");
+      errors.push("That email is unavailable.");
     }
   }
 
@@ -195,7 +194,10 @@ router.post("/profile/settings", requireFormToken, (req, res) => {
   const currentPassword = formValue(req.body, "currentPassword");
   const newPassword = formValue(req.body, "newPassword");
   const errors = profileErrors(values);
-  if (newPassword && !validPassword(newPassword)) {
+  if (values.email !== account.email && (res.locals.adminEmailLocked || getAdminIdentity(values.email))) {
+    errors.push("That email change is unavailable.");
+  }
+  if (newPassword && !users.validPassword(newPassword)) {
     errors.push("Use at least 8 characters and at most 72 bytes for your new password.");
   }
   if (newPassword || values.email !== account.email) {

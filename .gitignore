@@ -1,5 +1,6 @@
 node_modules/
 /package-lock.json
+/config/admins.local.json
 .DS_Store
 /db/*.db
 /db/*.db-*

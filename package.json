@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node app.js",
-    "dev": "node --watch-path=app.js --watch-path=data --watch-path=db/database.js --watch-path=db/schema.sql --watch-path=db/migrations --watch-path=middleware --watch-path=models --watch-path=public --watch-path=routes app.js",
+    "dev": "node --watch-path=app.js --watch-path=config --watch-path=data --watch-path=db/database.js --watch-path=db/schema.sql --watch-path=db/migrations --watch-path=middleware --watch-path=models --watch-path=public --watch-path=routes app.js",
     "admin:grant": "node scripts/grant-admin.js"
   },
   "dependencies": {

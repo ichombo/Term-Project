@@ -6,11 +6,14 @@ const databasePath = process.env.ETHEREAL_DB_PATH || path.join(__dirname, "app.d
 const db = new Database(databasePath);
 db.pragma("foreign_keys = ON");
 
+const migrations = ["001-admin.sql", "002-admin-provisioning.sql"];
+
 db.transaction(() => {
   db.exec(fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8"));
-  if (db.pragma("user_version", { simple: true }) === 0) {
-    db.exec(fs.readFileSync(path.join(__dirname, "migrations", "001-admin.sql"), "utf8"));
-    db.pragma("user_version = 1");
+  const version = db.pragma("user_version", { simple: true });
+  for (let index = version; index < migrations.length; index += 1) {
+    db.exec(fs.readFileSync(path.join(__dirname, "migrations", migrations[index]), "utf8"));
+    db.pragma(`user_version = ${index + 1}`);
   }
 }).immediate();
 

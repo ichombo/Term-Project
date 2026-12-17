@@ -22,7 +22,7 @@ block content
             input#name(type="text" name="name" value=values.name autocomplete="name" maxlength="100" required)
           .field
             label(for="email") Email address
-            input#email(type="email" name="email" value=values.email autocomplete="email" maxlength="254" required)
+            input#email(type="email" name="email" value=(adminEmailLocked ? currentUser.email : values.email) autocomplete="email" maxlength="254" readonly=adminEmailLocked required)
       fieldset.settings-card
         legend Password
         .field-row

@@ -79,16 +79,9 @@ Templates are in `public/views/`. Category values for the shop: `strings`, `wind
 
 ## Admin Dashboard
 
-1. Start the app and register the account you want to use as an administrator.
-2. From the project folder, grant it access using the same database as the server.
+The store operator provisions administrator accounts from the server terminal using private configuration. Sign in with your provisioned account and open **Admin** in the navigation or visit `/admin`.
 
-   ```sh
-   npm run admin:grant -- your-email@example.com
-   ```
-
-3. Sign in again and open **Admin** in the navigation or visit `/admin`.
-
-- **Users** lets you search by name or email, set a role, and suspend or reactivate accounts. A change in role or status ends the account's existing sessions. Ask another administrator to change your own access.
+- **Users** lets you search by name or email, view roles, and suspend or reactivate accounts. A change in status ends the account's existing sessions. Ask another administrator to change your own status.
 - **Catalog** controls which instruments appear in the home page's featured section.
 - **Store settings** controls new registrations, the storefront announcement, and the support email link. Pausing registration keeps sign-in available for existing customers.
 
@@ -113,7 +106,7 @@ routes/
   account.js                Session, profile, and form routes
   admin.js                  Administration pages and updates
 scripts/
-  grant-admin.js            Grants admin access to a registered account
+  grant-admin.js            Provisions a configured administrator account
 public/
   css/style.css             All site styles (design tokens at the top)
   js/shop.js                Live search on the shop page (the only browser JavaScript)

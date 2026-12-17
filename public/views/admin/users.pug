@@ -15,7 +15,8 @@ block adminContent
           tr
             th(scope="col") Account
             th(scope="col") Joined
-            th(scope="col") Access
+            th(scope="col") Role
+            th(scope="col") Status
         tbody
           each user in users
             tr
@@ -24,17 +25,15 @@ block adminContent
                 small= user.email
               td
                 time(datetime=user.createdAt)= new Date(user.createdAt).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
+              td= user.role === 'admin' ? 'Admin' : 'Customer'
               td
                 if user.id === currentUser.id
-                  span.admin-status Your admin account
+                  span.admin-status Active (you)
                 else
                   form.admin-access-form(action="/admin/users/" + user.id + "/access" method="post" aria-label="Account access for " + user.email)
                     input(type="hidden" name="formToken" value=formToken)
                     if query
                       input(type="hidden" name="q" value=query)
-                    select(name="role" aria-label="Role for " + user.email)
-                      option(value="customer" selected=user.role === 'customer') Customer
-                      option(value="admin" selected=user.role === 'admin') Admin
                     select(name="status" aria-label="Status for " + user.email class={ 'is-suspended': user.suspended })
                       option(value="active" selected=!user.suspended) Active
                       option(value="suspended" selected=Boolean(user.suspended)) Suspended
