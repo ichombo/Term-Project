@@ -4,7 +4,7 @@ block content
   section.page-intro
     p.eyebrow YOUR ACCOUNT
     h1 My orders
-    p Track your purchases and revisit your instruments.
+    p Sample order history
   section.content-section.profile-section
     include ../partials/profile-nav
     .order-list
@@ -31,4 +31,3 @@ block content
                   a(href="/products/" + item.slug)= item.name
                   p.order-item-power= item.power
                 span.order-item-price= formatPrice(item.price)
-  p.build-note Sample orders. No purchases are stored.

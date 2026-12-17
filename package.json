@@ -4,12 +4,18 @@
   "private": true,
   "description": "ETHEREAL — Term Project",
   "main": "app.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node app.js",
-    "dev": "node --watch-path=app.js --watch-path=data --watch-path=public app.js"
+    "dev": "node --watch-path=app.js --watch-path=data --watch-path=db/database.js --watch-path=db/schema.sql --watch-path=models --watch-path=public --watch-path=routes app.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
     "express": "^5.3.0",
+    "express-session": "^1.19.0",
     "pug": "^3.0.4"
   }
 }

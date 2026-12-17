@@ -1110,6 +1110,28 @@ input:focus {
   font-size: 18px;
 }
 
+button.text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.text-link:hover {
+  text-decoration: underline;
+}
+
+.wishlist-action {
+  display: block;
+  margin-top: 12px;
+}
+
+.form-errors {
+  color: #ffb4b4;
+  padding-left: 24px;
+}
+
 .profile-option {
   transition: border-color var(--transition), transform var(--transition);
 }

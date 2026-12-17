@@ -36,6 +36,13 @@ block content
               span.material-symbols-outlined(aria-hidden="true") shopping_cart
               | Add to cart
         p.build-note Front-end mockup only. Items are not saved to your cart.
+        if currentUser
+          form.wishlist-action(action="/profile/wishlist" method="post")
+            input(type="hidden" name="formToken" value=formToken)
+            input(type="hidden" name="slug" value=product.slug)
+            button.text-link(type="submit") Save to wishlist
+        else
+          a.text-link.wishlist-action(href="/login") Log in to save to your wishlist
 
     section.content-section
       .section-heading

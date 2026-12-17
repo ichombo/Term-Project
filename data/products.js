@@ -349,4 +349,6 @@ categories.forEach((category) => {
   category.count = products.filter((p) => p.category === category.slug).length;
 });
 
-module.exports = { products, categories };
+const findProduct = (slug) => products.find((product) => product.slug === slug);
+
+module.exports = { products, categories, findProduct };

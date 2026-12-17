@@ -7,38 +7,39 @@ block content
     p Update your personal information, password, and email preferences.
   section.content-section.profile-section
     include ../partials/profile-nav
+    include ../partials/form-errors
     if saved
       p.notice(role="status")
         span.material-symbols-outlined(aria-hidden="true") check_circle
-        | Your changes were saved. (Demo only — nothing is stored.)
+        | Your changes were saved.
     form.settings-form(action="/profile/settings" method="post")
+      input(type="hidden" name="formToken" value=formToken)
       fieldset.settings-card
         legend Personal information
         .field-row
           .field
             label(for="name") Full name
-            input#name(type="text" name="name" value=account.name autocomplete="name")
+            input#name(type="text" name="name" value=values.name autocomplete="name" maxlength="100" required)
           .field
             label(for="email") Email address
-            input#email(type="email" name="email" value=account.email autocomplete="email")
+            input#email(type="email" name="email" value=values.email autocomplete="email" maxlength="254" required)
       fieldset.settings-card
         legend Password
         .field-row
           .field
-            label(for="current-password") Current password
+            label(for="current-password") Current password (to change email or password)
             input#current-password(type="password" name="currentPassword" autocomplete="current-password")
           .field
             label(for="new-password") New password
-            input#new-password(type="password" name="newPassword" autocomplete="new-password")
+            input#new-password(type="password" name="newPassword" autocomplete="new-password" minlength="8")
       fieldset.settings-card
         legend Email preferences
         label.checkbox
-          input(type="checkbox" name="newsletter" checked)
+          input(type="checkbox" name="newsletter" checked=values.newsletter)
           | Tell me about new instruments
         label.checkbox
-          input(type="checkbox" name="masteryTips")
+          input(type="checkbox" name="masteryTips" checked=values.masteryTips)
           | Send mastery tips for the instruments I own
       .form-actions
         button.button(type="submit") Save changes
         a.text-link(href="/profile") Cancel
-  p.build-note Demo form only. Changes are not saved.

@@ -9,7 +9,14 @@ block content
   section.content-section.profile-section
     include ../partials/profile-nav
     h2.sr-only Saved instruments
-    .product-grid
-      each product in products
-        +productCard(product)
-  p.build-note Sample wishlist. Nothing is saved.
+    if products.length
+      .product-grid
+        each product in products
+          +productCard(product)
+            form.wishlist-action(action="/profile/wishlist/" + product.slug + "/delete" method="post")
+              input(type="hidden" name="formToken" value=formToken)
+              button.text-link(type="submit" aria-label="Remove " + product.name + " from wishlist") Remove
+    else
+      .empty-state
+        p Your wishlist is empty.
+        a.text-link(href="/shop") Browse instruments

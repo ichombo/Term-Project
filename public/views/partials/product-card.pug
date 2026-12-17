@@ -17,3 +17,5 @@ mixin productCard(product)
             each n in [1, 2, 3]
               i(class={ on: n <= product.level })
           = product.difficulty
+      if block
+        block

@@ -20,18 +20,19 @@ ETHEREAL is a fictional online store for magical musical instruments. Each instr
 - **Login** and **Create account** pages
 - **Responsive layout** for desktop, tablet, and phone
 
-The cart, account, and form pages are front-end mockups that use sample data.
+Accounts, profile settings, and wishlists are stored in SQLite. The cart and order history use sample data.
 
 ## Built With
 
 - [Node.js](https://nodejs.org/) and [Express](https://expressjs.com/) for the server and page routes
 - [Pug](https://pugjs.org/) for HTML templates
+- [better-sqlite3](https://github.com/WiseLibs/better-sqlite3), [bcryptjs](https://github.com/dcodeIO/bcrypt.js), and [express-session](https://expressjs.com/en/resources/middleware/session.html) for account storage and sign-in
 - Plain CSS and JavaScript (no front-end framework)
 - [Google Fonts](https://fonts.google.com/) for typography and [Material Symbols](https://fonts.google.com/icons) for icons
 
 ## Getting Started
 
-You need [Node.js](https://nodejs.org/) version 20 or newer.
+You need [Node.js](https://nodejs.org/) version 22 or newer.
 
 1. Install the dependencies (only needed the first time):
    ```
@@ -46,6 +47,12 @@ You need [Node.js](https://nodejs.org/) version 20 or newer.
 `npm run dev` restarts the server automatically when you save a file. Refresh the browser to see your changes. To stop the server, press `Ctrl + C` in the terminal.
 
 > Live Server does not work with this project. The pages are Pug templates, so they need the Express server to turn them into HTML.
+
+## Account Backend
+
+- Pug forms use `POST`. Express validates on the server, redisplays errors with the submitted name and email, and redirects after successful changes. [CSC317 Activity 3](https://github.com/nina-mir/CSC317-assignments/blob/main/activities/express/CSC317_Activity3_Forms_POST.md)
+- The database is created automatically at `db/app.db` and ignored by Git. Models use parameterized SQL and store bcrypt password hashes. [CSC317 Activity 4](https://github.com/nina-mir/CSC317-assignments/blob/d55ab257646d8236c2b6bfbf0d8653a46206b276/activities/express/CSC317_Activity4_SQLite_CRUD.md)
+- Sessions protect the profile pages. Each wishlist item belongs to a user through a SQLite foreign key. Save an instrument from its product page and remove it from your wishlist. Accounts, settings, and wishlist items survive a restart. Sign in again after a restart because sessions are held in memory. [CSC317 Activity 5](https://github.com/nina-mir/CSC317-assignments/blob/08646dd18f472a97cc6f234c2701a8238af917a5/activities/express/CSC317_Activity5_Color_Book.md)
 
 ## Pages
 
@@ -67,13 +74,19 @@ Templates are in `public/views/`. Category values for the shop: `strings`, `wind
 
 ## Project Structure
 
-All site files are inside `public/`, organized by type:
-
 ```
 app.js                      Express server and page routes
 data/
   products.js               All products and categories
   account.js                Sample account, orders, wishlist, and cart
+db/
+  database.js               SQLite connection and initialization
+  schema.sql                Users and wishlist tables
+models/
+  users.js                  Account queries and password hashing
+  wishlist.js               Wishlist queries scoped by user
+routes/
+  account.js                Session, profile, and form routes
 public/
   css/style.css             All site styles (design tokens at the top)
   js/shop.js                Live search on the shop page (the only browser JavaScript)
@@ -138,8 +151,7 @@ All product information lives in [`data/products.js`](data/products.js). Each pr
 
 ## Current Limitations
 
-- The cart, login, create account, and profile pages are front-end mockups. They use the sample data in `data/account.js` and do not save anything.
-- Any email and password on the login page opens the sample profile.
+- The cart and order history use sample data from `data/account.js`. Checkout and order persistence are pending.
 - Prices and difficulty levels are placeholders.
 
 ---
