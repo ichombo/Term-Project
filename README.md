@@ -50,9 +50,9 @@ You need [Node.js](https://nodejs.org/) version 22 or newer.
 
 ## Account Backend
 
-- Pug forms use `POST`. Express validates on the server, redisplays errors with the submitted name and email, and redirects after successful changes. [CSC317 Activity 3](https://github.com/nina-mir/CSC317-assignments/blob/main/activities/express/CSC317_Activity3_Forms_POST.md)
-- The database is created automatically at `db/app.db` and ignored by Git. Models use parameterized SQL and store bcrypt password hashes. [CSC317 Activity 4](https://github.com/nina-mir/CSC317-assignments/blob/d55ab257646d8236c2b6bfbf0d8653a46206b276/activities/express/CSC317_Activity4_SQLite_CRUD.md)
-- Sessions protect the profile pages. Each wishlist item belongs to a user through a SQLite foreign key. Save an instrument from its product page and remove it from your wishlist. Accounts, settings, and wishlist items survive a restart. Sign in again after a restart because sessions are held in memory. [CSC317 Activity 5](https://github.com/nina-mir/CSC317-assignments/blob/08646dd18f472a97cc6f234c2701a8238af917a5/activities/express/CSC317_Activity5_Color_Book.md)
+- Pug forms use `POST`. Express validates on the server, redisplays errors with the submitted name and email, and redirects after successful changes. 
+- The database is created automatically at `db/app.db` and ignored by Git. Models use parameterized SQL and store bcrypt password hashes. 
+- Sessions protect the profile pages. Each wishlist item belongs to a user through a SQLite foreign key. Save an instrument from its product page and remove it from your wishlist. Accounts, settings, and wishlist items survive a restart. Sign in again after a restart because sessions are held in memory. 
 
 ## Pages
 
