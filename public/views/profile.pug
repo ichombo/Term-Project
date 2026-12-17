@@ -9,19 +9,21 @@ block content
     include partials/profile-nav
     .profile-layout
       .profile-card
-        .avatar= account.initials
+        .avatar= initials
         h2= account.name
         p.muted= account.email
-        p.muted.member-since Member since #{account.memberSince}
-        a.text-link.logout-link(href="/login")
-          span.material-symbols-outlined(aria-hidden="true") logout
-          | Log out
+        p.muted.member-since Member since #{memberSince}
+        form(action="/logout" method="post")
+          input(type="hidden" name="formToken" value=formToken)
+          button.text-link.logout-link(type="submit")
+            span.material-symbols-outlined(aria-hidden="true") logout
+            | Log out
       .profile-options
         a.profile-option(href="/profile/orders")
           span.option-icon.material-symbols-outlined(aria-hidden="true") receipt_long
           span
             strong My orders
-            small #{orderCount} orders · View your previous purchases.
+            small #{orderCount} sample orders
         a.profile-option(href="/profile/wishlist")
           span.option-icon.material-symbols-outlined(aria-hidden="true") favorite
           span
@@ -32,4 +34,3 @@ block content
           span
             strong Account settings
             small Update your personal information and password.
-  p.build-note Sample profile information. No account data is stored.

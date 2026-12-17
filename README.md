@@ -10,7 +10,7 @@ ETHEREAL is a fictional online store for magical musical instruments. Each instr
 
 ## Features
 
-- **Home page** with a hero section and four featured instruments
+- **Home page** with a hero section and a selection of featured instruments
 - **Shop** with all 25 instruments, category filters, and a live search by name, power, or instrument type
 - **Product pages** with the instrument's power, description, type, difficulty, price, a three-level "mastery path," and related instruments from the same category
 - **Illustrated artwork** for every instrument, each in its own glow color
@@ -18,20 +18,22 @@ ETHEREAL is a fictional online store for magical musical instruments. Each instr
 - **Cart** page with an order summary ("Add to cart" on any product page adds it)
 - **Profile** with Orders, Wishlist, and Settings pages
 - **Login** and **Create account** pages
+- **Admin dashboard** with account access, featured instruments, and storefront settings
 - **Responsive layout** for desktop, tablet, and phone
 
-The cart, account, and form pages are front-end mockups that use sample data.
+Accounts, profile settings, and wishlists are stored in SQLite. The cart and order history use sample data.
 
 ## Built With
 
 - [Node.js](https://nodejs.org/) and [Express](https://expressjs.com/) for the server and page routes
 - [Pug](https://pugjs.org/) for HTML templates
+- [better-sqlite3](https://github.com/WiseLibs/better-sqlite3), [bcryptjs](https://github.com/dcodeIO/bcrypt.js), and [express-session](https://expressjs.com/en/resources/middleware/session.html) for account storage and sign-in
 - Plain CSS and JavaScript (no front-end framework)
 - [Google Fonts](https://fonts.google.com/) for typography and [Material Symbols](https://fonts.google.com/icons) for icons
 
 ## Getting Started
 
-You need [Node.js](https://nodejs.org/) version 20 or newer.
+You need [Node.js](https://nodejs.org/) version 22 or newer.
 
 1. Install the dependencies (only needed the first time):
    ```
@@ -46,6 +48,12 @@ You need [Node.js](https://nodejs.org/) version 20 or newer.
 `npm run dev` restarts the server automatically when you save a file. Refresh the browser to see your changes. To stop the server, press `Ctrl + C` in the terminal.
 
 > Live Server does not work with this project. The pages are Pug templates, so they need the Express server to turn them into HTML.
+
+## Account Backend
+
+- Pug forms use `POST`. Express validates on the server, redisplays errors with the submitted name and email, and redirects after successful changes. 
+- The database is created automatically at `db/app.db` and ignored by Git. Models use parameterized SQL and store bcrypt password hashes. 
+- Sessions protect the profile pages. Each wishlist item belongs to a user through a SQLite foreign key. Save an instrument from its product page and remove it from your wishlist. Accounts, settings, and wishlist items survive a restart. Sign in again after a restart because sessions are held in memory. 
 
 ## Pages
 
@@ -62,18 +70,43 @@ You need [Node.js](https://nodejs.org/) version 20 or newer.
 | Account settings | `/profile/settings` | `profile/settings.pug` |
 | Login | `/login` | `login.pug` |
 | Create account | `/register` | `register.pug` |
+| Admin dashboard | `/admin` | `admin/index.pug` |
+| Registered users | `/admin/users` | `admin/users.pug` |
+| Featured instruments | `/admin/catalog` | `admin/catalog.pug` |
+| Store settings | `/admin/settings` | `admin/settings.pug` |
 
 Templates are in `public/views/`. Category values for the shop: `strings`, `wind`, `keyboard`, `percussion`, `special`.
 
-## Project Structure
+## Admin Dashboard
 
-All site files are inside `public/`, organized by type:
+The store operator provisions administrator accounts from the server terminal using private configuration. Sign in with your provisioned account and open **Admin** in the navigation or visit `/admin`.
+
+- **Users** lets you search by name or email, view roles, and suspend or reactivate accounts. A change in status ends the account's existing sessions. Ask another administrator to change your own status.
+- **Catalog** controls which instruments appear in the home page's featured section.
+- **Store settings** controls new registrations, the storefront announcement, and the support email link. Pausing registration keeps sign-in available for existing customers.
+
+## Project Structure
 
 ```
 app.js                      Express server and page routes
 data/
   products.js               All products and categories
   account.js                Sample account, orders, wishlist, and cart
+db/
+  database.js               SQLite connection and initialization
+  schema.sql                Users and wishlist tables
+  migrations/               Database upgrades for roles and store settings
+middleware/
+  account-access.js         Shared sign-in and form checks
+models/
+  users.js                  Account queries and password hashing
+  wishlist.js               Wishlist queries scoped by user
+  store.js                  Store settings and featured products
+routes/
+  account.js                Session, profile, and form routes
+  admin.js                  Administration pages and updates
+scripts/
+  grant-admin.js            Provisions a configured administrator account
 public/
   css/style.css             All site styles (design tokens at the top)
   js/shop.js                Live search on the shop page (the only browser JavaScript)
@@ -93,6 +126,7 @@ public/
       orders.pug            Order history
       wishlist.pug          Saved instruments
       settings.pug          Account settings form
+    admin/                  Dashboard, users, catalog, and store settings
     partials/
       navbar.pug            Navigation bar
       product-card.pug      Reusable product card
@@ -138,8 +172,7 @@ All product information lives in [`data/products.js`](data/products.js). Each pr
 
 ## Current Limitations
 
-- The cart, login, create account, and profile pages are front-end mockups. They use the sample data in `data/account.js` and do not save anything.
-- Any email and password on the login page opens the sample profile.
+- The cart and order history use sample data from `data/account.js`. Checkout and order persistence are pending.
 - Prices and difficulty levels are placeholders.
 
 ---

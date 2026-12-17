@@ -1,7 +1,10 @@
 const express = require("express");
 const path = require("path");
-const { products, categories } = require("./data/products");
-const { account, orders, wishlist, cart } = require("./data/account");
+const { products, categories, findProduct } = require("./data/products");
+const { cart } = require("./data/account");
+const store = require("./models/store");
+const accountRoutes = require("./routes/account");
+const adminRoutes = require("./routes/admin");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -23,20 +26,21 @@ app.use(express.urlencoded({ extended: false }));
 // Available in every Pug template: formatPrice(1280) -> "$1,280"
 app.locals.formatPrice = (price) => "$" + price.toLocaleString("en-US");
 
-// Lets the navbar highlight the page you're on
 app.use((req, res, next) => {
   res.locals.currentPath = req.path;
+  res.locals.storeSettings = store.getSettings();
   next();
 });
 
-const findProduct = (slug) => products.find((p) => p.slug === slug);
+app.use(accountRoutes);
+app.use("/admin", adminRoutes);
 
 // ---------- Home and shop ----------
 
 app.get("/", (req, res) => {
   res.render("index", {
     title: "Home",
-    featuredProducts: products.filter((p) => p.featured),
+    featuredProducts: store.getCatalog().filter((product) => product.featured),
   });
 });
 
@@ -89,114 +93,6 @@ app.get("/cart", (req, res) => {
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   res.render("cart", { title: "Cart", items, added, subtotal, itemCount });
-});
-
-// ---------- Account ----------
-
-// ---------- Account ----------
-
-// Display the login page
-app.get("/login", (req, res) => {
-  res.render("login", {
-    title: "Login",
-  });
-});
-
-// Handle the login form
-app.post("/login", (req, res) => {
-  const { email, password } = req.body;
-
-  // Check that both fields were submitted
-  if (!email || !password) {
-    return res.status(400).render("login", {
-      title: "Login",
-      error: "Please enter your email and password.",
-      email,
-    });
-  }
-
-  // For now, we are only checking that the form was submitted.
-  // We will check the actual account and password after adding SQLite.
-  res.send("Login form submitted successfully!");
-});
-
-// Display the registration page
-app.get("/register", (req, res) => {
-  res.render("register", {
-    title: "Create account",
-  });
-});
-
-// Handle the registration form
-app.post("/register", (req, res) => {
-  const { name, email, password, confirmPassword } = req.body;
-  console.log(req.body);
-
-  // Check that all fields were submitted
-  if (!name || !email || !password || !confirmPassword) {
-    return res.status(400).render("register", {
-      title: "Create account",
-      error: "Please complete all fields.",
-      name,
-      email,
-    });
-  }
-
-  // Make sure both passwords match
-  if (password !== confirmPassword) {
-    return res.status(400).render("register", {
-      title: "Create account",
-      error: "Your passwords do not match.",
-      name,
-      email,
-    });
-  }
-
-  // For now, we are only checking that the form was submitted.
-  // We will save the account in SQLite in a later step.
-  res.send("Registration form submitted successfully!");
-});
-
-app.get("/profile", (req, res) => {
-  res.render("profile", {
-    title: "Profile",
-    account,
-    orderCount: orders.length,
-    wishlistCount: wishlist.length,
-    activeTab: "overview",
-  });
-});
-
-app.get("/profile/orders", (req, res) => {
-  const orderDetails = orders.map((order) => {
-    const items = order.items.map(findProduct);
-    const total = items.reduce((sum, item) => sum + item.price, 0);
-    return { ...order, items, total };
-  });
-
-  res.render("profile/orders", { title: "My orders", orders: orderDetails, activeTab: "orders" });
-});
-
-app.get("/profile/wishlist", (req, res) => {
-  res.render("profile/wishlist", {
-    title: "Wishlist",
-    products: wishlist.map(findProduct),
-    activeTab: "wishlist",
-  });
-});
-
-app.get("/profile/settings", (req, res) => {
-  res.render("profile/settings", {
-    title: "Account settings",
-    account,
-    saved: req.query.saved === "1",
-    activeTab: "settings",
-  });
-});
-
-// Demo only: shows a "saved" message but stores nothing
-app.post("/profile/settings", (req, res) => {
-  res.redirect("/profile/settings?saved=1");
 });
 
 app.listen(PORT, () => {

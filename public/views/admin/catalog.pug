@@ -1,0 +1,26 @@
+extends layout
+
+block adminContent
+  p.admin-description Featured instruments appear on the storefront home page.
+  .admin-table-scroll(role="region" aria-label="Instrument catalog" tabindex="0")
+    table.admin-table
+      thead
+        tr
+          th(scope="col") Instrument
+          th(scope="col") Price
+          th(scope="col") Home page
+      tbody
+        each product in products
+          tr
+            th(scope="row")
+              .admin-product
+                img(src=product.image alt="" width="44" height="44" loading="lazy" style="--glow: " + product.glow)
+                div
+                  a(href="/products/" + product.slug)= product.name
+                  small= product.categoryName
+            td= formatPrice(product.price)
+            td
+              form(action="/admin/catalog/" + product.slug + "/featured" method="post")
+                input(type="hidden" name="formToken" value=formToken)
+                input(type="hidden" name="featured" value=(product.featured ? 'no' : 'yes'))
+                button.button.admin-button(type="submit" aria-label=(product.featured ? 'Unfeature ' : 'Feature ') + product.name)= product.featured ? 'Unfeature' : 'Feature'

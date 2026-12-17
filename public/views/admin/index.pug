@@ -1,0 +1,16 @@
+extends layout
+
+block adminContent
+  .admin-metrics
+    a.admin-metric(href="/admin/users")
+      span Registered users
+      strong= counts.total
+      small #{counts.suspended} suspended
+    a.admin-metric(href="/admin/catalog")
+      span Featured instruments
+      strong= featuredCount
+      small Of #{catalogCount} in the catalog
+    a.admin-metric(href="/admin/settings")
+      span New registrations
+      strong= storeSettings.registrationOpen ? 'Open' : 'Paused'
+      small Manage store settings
