@@ -17,6 +17,9 @@ app.use("/views", (req, res) => res.status(404).send("Not found"));
 app.get("/favicon.ico", (req, res) => res.redirect(301, "/images/logo/favicon.ico"));
 app.use(express.static(path.join(__dirname, "public")));
 
+// Allows Express to read information submitted through forms
+app.use(express.urlencoded({ extended: false }));
+
 // Available in every Pug template: formatPrice(1280) -> "$1,280"
 app.locals.formatPrice = (price) => "$" + price.toLocaleString("en-US");
 
@@ -90,22 +93,67 @@ app.get("/cart", (req, res) => {
 
 // ---------- Account ----------
 
+// ---------- Account ----------
+
+// Display the login page
 app.get("/login", (req, res) => {
-  res.render("login", { title: "Login" });
+  res.render("login", {
+    title: "Login",
+  });
 });
 
-// Demo only: any login goes straight to the profile page
+// Handle the login form
 app.post("/login", (req, res) => {
-  res.redirect("/profile");
+  const { email, password } = req.body;
+
+  // Check that both fields were submitted
+  if (!email || !password) {
+    return res.status(400).render("login", {
+      title: "Login",
+      error: "Please enter your email and password.",
+      email,
+    });
+  }
+
+  // For now, we are only checking that the form was submitted.
+  // We will check the actual account and password after adding SQLite.
+  res.send("Login form submitted successfully!");
 });
 
+// Display the registration page
 app.get("/register", (req, res) => {
-  res.render("register", { title: "Create account" });
+  res.render("register", {
+    title: "Create account",
+  });
 });
 
-// Demo only: no account is created
+// Handle the registration form
 app.post("/register", (req, res) => {
-  res.redirect("/profile");
+  const { name, email, password, confirmPassword } = req.body;
+
+  // Check that all fields were submitted
+  if (!name || !email || !password || !confirmPassword) {
+    return res.status(400).render("register", {
+      title: "Create account",
+      error: "Please complete all fields.",
+      name,
+      email,
+    });
+  }
+
+  // Make sure both passwords match
+  if (password !== confirmPassword) {
+    return res.status(400).render("register", {
+      title: "Create account",
+      error: "Your passwords do not match.",
+      name,
+      email,
+    });
+  }
+
+  // For now, we are only checking that the form was submitted.
+  // We will save the account in SQLite in a later step.
+  res.send("Registration form submitted successfully!");
 });
 
 app.get("/profile", (req, res) => {
