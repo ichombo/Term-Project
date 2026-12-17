@@ -7,7 +7,7 @@ block content
       h1 Create account
       p Start your collection and track your mastery.
       if error
-        p.form-error= error
+        p= error
       form(action="/register" method="post")
         label(for="name") Full name
         input#name(type="text" name="name" placeholder="Your name" autocomplete="name" required)

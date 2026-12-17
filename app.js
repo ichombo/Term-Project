@@ -130,6 +130,7 @@ app.get("/register", (req, res) => {
 // Handle the registration form
 app.post("/register", (req, res) => {
   const { name, email, password, confirmPassword } = req.body;
+  console.log(req.body);
 
   // Check that all fields were submitted
   if (!name || !email || !password || !confirmPassword) {
