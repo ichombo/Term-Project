@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    init: true
+    restart: unless-stopped
+    env_file:
+      - path: .env.docker
+        required: false
+        format: raw
+    ports:
+      - "127.0.0.1:8080:3000"
+    volumes:
+      - ethereal-data:/var/lib/ethereal
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(res => process.exit(res.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  ethereal-data:

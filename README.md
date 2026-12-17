@@ -49,6 +49,25 @@ You need [Node.js](https://nodejs.org/) version 22 or newer.
 
 > Live Server does not work with this project. The pages are Pug templates, so they need the Express server to turn them into HTML.
 
+## Run in Docker
+
+On an Apple-silicon Mac, install and start [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/). On a Linux host, use [Docker Engine with the Compose plugin](https://docs.docker.com/engine/install/). Use Docker Compose 2.30 or newer. Run these commands from the project folder.
+
+```sh
+node scripts/prepare-docker.js
+docker compose up --build --detach --wait
+```
+
+Open `http://127.0.0.1:8080/`. The service listens on the host's loopback interface. The `ethereal-data` volume holds the container's SQLite database and starts with a fresh database. `docker compose down` stops the service and retains that volume. Sign in again after a container restart because sessions are kept in memory. [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/) · [Compose volumes](https://docs.docker.com/reference/compose-file/volumes/)
+
+The setup script creates a Git-ignored `.env.docker` file with the app's private configuration. When moving to another host, transfer the environment file privately and back up the SQLite volume separately. Run administrative provisioning inside the container so it uses the container's database.
+
+```sh
+docker compose exec web npm run admin:grant -- admin@example.com
+```
+
+Use an email already approved in the private configuration. Keep the Mac awake with Docker running while it serves the app. For access from outside the Mac, put an HTTPS reverse proxy or authenticated tunnel in front of the loopback service.
+
 ## Account Backend
 
 - Pug forms use `POST`. Express validates on the server, redisplays errors with the submitted name and email, and redirects after successful changes. 

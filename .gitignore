@@ -1,6 +1,7 @@
 node_modules/
 /package-lock.json
 /config/admins.local.json
+/.env.docker
 .DS_Store
 /db/*.db
 /db/*.db-*
