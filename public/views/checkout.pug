@@ -1,0 +1,47 @@
+extends layout
+
+block content
+  section.page-intro
+    p.eyebrow MOCK CHECKOUT
+    h1 Complete your order
+    p This class project checkout does not collect payment information.
+  section.content-section.cart-layout
+    .cart-items
+      include partials/form-errors
+      form.settings-form(action="/checkout" method="post")
+        input(type="hidden" name="formToken" value=formToken)
+        if currentUser
+          fieldset.settings-card
+            legend Contact information
+            p #{currentUser.name} · #{currentUser.email}
+            p.muted Your order will be saved to your account.
+        else
+          fieldset.settings-card
+            legend Contact information
+            .field-row
+              .field
+                label(for="name") Full name
+                input#name(type="text" name="name" value=values.name maxlength="100" autocomplete="name" required)
+              .field
+                label(for="email") Email address
+                input#email(type="email" name="email" value=values.email maxlength="254" autocomplete="email" required)
+        .form-actions
+          button.button(type="submit") Place order
+          a.text-link(href="/cart") Back to cart
+    aside.cart-summary
+      h2 Order summary
+      ul.order-items
+        each item in items
+          li(style="--glow: " + item.glow)
+            img(src=item.image alt="" width="56" height="56")
+            div
+              a(href="/products/" + item.slug)= item.name
+              p.order-item-power Qty #{item.quantity}
+            span.order-item-price= formatPrice(item.price * item.quantity)
+      dl
+        div
+          dt Items
+          dd= itemCount
+        div.cart-total
+          dt Total
+          dd= formatPrice(subtotal)

@@ -6,7 +6,11 @@ const databasePath = process.env.ETHEREAL_DB_PATH || path.join(__dirname, "app.d
 const db = new Database(databasePath);
 db.pragma("foreign_keys = ON");
 
-const migrations = ["001-admin.sql", "002-admin-provisioning.sql"];
+const migrations = [
+  "001-admin.sql",
+  "002-admin-provisioning.sql",
+  "003-cart-orders.sql",
+];
 
 db.transaction(() => {
   db.exec(fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8"));

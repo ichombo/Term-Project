@@ -1,0 +1,39 @@
+extends ../layout
+
+block content
+  section.page-intro
+    p.eyebrow ORDER CONFIRMED
+    h1 Thank you for your order.
+    p Your mock checkout is complete. No payment was taken.
+  section.content-section
+    article.order-card
+      .order-header
+        div
+          span.order-label Order
+          strong= order.number
+        div
+          span.order-label Placed
+          strong= order.date
+        div
+          span.order-label Total
+          strong= formatPrice(order.total)
+        span.order-status.status-processing
+          span.material-symbols-outlined(aria-hidden="true") local_shipping
+          = order.status
+      ul.order-items
+        each item in order.items
+          - const product = item.product
+          li(style="--glow: " + (product ? product.glow : "#8B9CFF"))
+            if product
+              img(src=product.image alt="" width="56" height="56")
+            div
+              if product
+                a(href="/products/" + item.slug)= item.name
+              else
+                strong= item.name
+              p.order-item-power Qty #{item.quantity}
+            span.order-item-price= formatPrice(item.price * item.quantity)
+    .form-actions
+      if currentUser
+        a.button(href="/profile/orders") View my orders
+      a.text-link(href="/shop") Continue shopping

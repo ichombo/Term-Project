@@ -1,10 +1,10 @@
 const express = require("express");
 const path = require("path");
 const { products, categories, findProduct } = require("./data/products");
-const { cart } = require("./data/account");
 const store = require("./models/store");
 const accountRoutes = require("./routes/account");
 const adminRoutes = require("./routes/admin");
+const commerceRoutes = require("./routes/commerce");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -33,6 +33,7 @@ app.use((req, res, next) => {
 });
 
 app.use(accountRoutes);
+app.use(commerceRoutes);
 app.use("/admin", adminRoutes);
 
 // ---------- Home and shop ----------
@@ -71,28 +72,6 @@ app.get("/products/:slug", (req, res) => {
   );
 
   res.render("products/product", { title: product.name, product, relatedProducts });
-});
-
-// ---------- Cart ----------
-
-// /cart?add=phoenix-violin shows the cart with that instrument added
-app.get("/cart", (req, res) => {
-  const items = cart.map((item) => ({ ...findProduct(item.slug), quantity: item.quantity }));
-  const added = findProduct(req.query.add);
-
-  if (added) {
-    const existing = items.find((item) => item.slug === added.slug);
-    if (existing) {
-      existing.quantity += 1;
-    } else {
-      items.unshift({ ...added, quantity: 1 });
-    }
-  }
-
-  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-
-  res.render("cart", { title: "Cart", items, added, subtotal, itemCount });
 });
 
 app.listen(PORT, () => {

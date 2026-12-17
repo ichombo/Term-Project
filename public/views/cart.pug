@@ -10,21 +10,32 @@ block content
       if added
         p.notice(role="status")
           span.material-symbols-outlined(aria-hidden="true") check_circle
-          | #{added.name} was added to your cart.
+          | #{added} was added to your cart.
       h2.sr-only Items in your cart
-      each item in items
-        article.cart-item(style="--glow: " + item.glow)
-          a.cart-thumb(href="/products/" + item.slug)
-            img(src=item.image alt=item.name width="96" height="96")
-          .cart-item-info
-            p.product-power= item.power
-            h3
-              a(href="/products/" + item.slug)= item.name
-            p.muted #{item.type} · #{item.difficulty}
-          .cart-item-qty
-            span.order-label Qty
-            strong= item.quantity
-          p.cart-item-price= formatPrice(item.price * item.quantity)
+      if items.length
+        each item in items
+          article.cart-item(style="--glow: " + item.glow)
+            a.cart-thumb(href="/products/" + item.slug)
+              img(src=item.image alt=item.name width="96" height="96")
+            .cart-item-info
+              p.product-power= item.power
+              h3
+                a(href="/products/" + item.slug)= item.name
+              p.muted #{item.type} · #{item.difficulty}
+            .cart-item-qty
+              form(action="/cart/items/" + item.slug method="post")
+                input(type="hidden" name="formToken" value=formToken)
+                label.order-label(for="quantity-" + item.slug) Qty
+                input(type="number" id="quantity-" + item.slug name="quantity" value=item.quantity min="1" max="99" required style="width: 76px")
+                button.text-link(type="submit") Update
+              form(action="/cart/items/" + item.slug + "/delete" method="post")
+                input(type="hidden" name="formToken" value=formToken)
+                button.text-link(type="submit") Remove
+            p.cart-item-price= formatPrice(item.price * item.quantity)
+      else
+        .empty-state
+          p Your cart is empty.
+          a.text-link(href="/shop") Browse instruments
     aside.cart-summary
       h2 Order summary
       dl
@@ -40,8 +51,9 @@ block content
         div.cart-total
           dt Total
           dd= formatPrice(subtotal)
-      button.button(type="button" disabled)
-        span.material-symbols-outlined(aria-hidden="true") lock
-        | Checkout
+      if itemCount
+        a.button(href="/checkout")
+          span.material-symbols-outlined(aria-hidden="true") lock
+          | Checkout
       a.text-link(href="/shop") ← Continue shopping
-      p.build-note Front-end mockup. Checkout is not connected yet.
+      p.build-note Checkout is a class project simulation. No payment information is collected.

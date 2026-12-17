@@ -23,7 +23,7 @@ block content
           span.option-icon.material-symbols-outlined(aria-hidden="true") receipt_long
           span
             strong My orders
-            small #{orderCount} sample orders
+            small #{orderCount} #{orderCount === 1 ? 'order' : 'orders'}
         a.profile-option(href="/profile/wishlist")
           span.option-icon.material-symbols-outlined(aria-hidden="true") favorite
           span

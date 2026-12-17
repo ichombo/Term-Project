@@ -4,30 +4,40 @@ block content
   section.page-intro
     p.eyebrow YOUR ACCOUNT
     h1 My orders
-    p Sample order history
+    p Your completed purchases and their current status.
   section.content-section.profile-section
     include ../partials/profile-nav
-    .order-list
-      each order in orders
-        article.order-card
-          .order-header
-            div
-              span.order-label Order
-              strong= order.number
-            div
-              span.order-label Placed
-              strong= order.date
-            div
-              span.order-label Total
-              strong= formatPrice(order.total)
-            span.order-status(class="status-" + order.status.toLowerCase())
-              span.material-symbols-outlined(aria-hidden="true")= order.status === "Delivered" ? "check_circle" : "local_shipping"
-              = order.status
-          ul.order-items
-            each item in order.items
-              li(style="--glow: " + item.glow)
-                img(src=item.image alt="" width="56" height="56")
-                div
-                  a(href="/products/" + item.slug)= item.name
-                  p.order-item-power= item.power
-                span.order-item-price= formatPrice(item.price)
+    if orders.length
+      .order-list
+        each order in orders
+          article.order-card
+            .order-header
+              div
+                span.order-label Order
+                strong= order.number
+              div
+                span.order-label Placed
+                strong= order.date
+              div
+                span.order-label Total
+                strong= formatPrice(order.total)
+              span.order-status(class="status-" + order.status.toLowerCase())
+                span.material-symbols-outlined(aria-hidden="true")= order.status === "Delivered" ? "check_circle" : "local_shipping"
+                = order.status
+            ul.order-items
+              each item in order.items
+                - const product = item.product
+                li(style="--glow: " + (product ? product.glow : "#8B9CFF"))
+                  if product
+                    img(src=product.image alt="" width="56" height="56")
+                  div
+                    if product
+                      a(href="/products/" + item.slug)= item.name
+                    else
+                      strong= item.name
+                    p.order-item-power Qty #{item.quantity}
+                  span.order-item-price #{item.quantity} × #{formatPrice(item.price)} · #{formatPrice(item.price * item.quantity)}
+    else
+      .empty-state
+        p You have not placed an order yet.
+        a.text-link(href="/shop") Browse instruments

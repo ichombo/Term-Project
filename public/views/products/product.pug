@@ -30,12 +30,14 @@ block content
             dd I · II · III
         .detail-purchase
           p.detail-price= formatPrice(product.price)
-          form.add-to-cart(action="/cart" method="get")
-            input(type="hidden" name="add" value=product.slug)
+          form.add-to-cart(action="/cart/items" method="post")
+            input(type="hidden" name="formToken" value=formToken)
+            input(type="hidden" name="slug" value=product.slug)
+            input(type="hidden" name="quantity" value="1")
             button.button(type="submit")
               span.material-symbols-outlined(aria-hidden="true") shopping_cart
               | Add to cart
-        p.build-note Front-end mockup only. Items are not saved to your cart.
+        p.build-note Add this instrument to your cart whenever you're ready.
         if currentUser
           form.wishlist-action(action="/profile/wishlist" method="post")
             input(type="hidden" name="formToken" value=formToken)

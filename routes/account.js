@@ -3,9 +3,10 @@ const session = require("express-session");
 const { randomBytes } = require("node:crypto");
 const users = require("../models/users");
 const wishlist = require("../models/wishlist");
+const cart = require("../models/cart");
+const orders = require("../models/orders");
 const { getAdminIdentity } = require("../config/admins");
 const { requireLogin, requireFormToken, formValue } = require("../middleware/account-access");
-const { orders } = require("../data/account");
 const { findProduct } = require("../data/products");
 
 const router = express.Router();
@@ -20,12 +21,14 @@ router.use(session({
 }));
 
 router.use((req, res, next) => {
+  req.session.formToken ||= randomBytes(32).toString("hex");
+  res.locals.formToken = req.session.formToken;
   if (req.session.userId) {
     res.set("Cache-Control", "no-store");
     const user = users.getUserById(req.session.userId);
     if (user && !user.suspended && user.sessionVersion === req.session.userVersion) {
+      req.activeUserId = user.id;
       res.locals.currentUser = user;
-      res.locals.formToken = req.session.formToken;
       res.locals.adminEmailLocked = Boolean(getAdminIdentity(user.email));
     }
   }
@@ -41,12 +44,18 @@ function showAccountForm(req, res, template, form) {
 function startSession(req, res, next, userId) {
   const user = users.getUserById(userId);
   if (!user || user.suspended) return res.redirect(303, "/login");
+  const guestCart = { ...(req.session.cart || {}) };
   // Rotate the session ID after authentication.
   req.session.regenerate((error) => {
     if (error) return next(error);
     req.session.userId = userId;
     req.session.userVersion = user.sessionVersion;
     req.session.formToken = randomBytes(32).toString("hex");
+    try {
+      cart.mergeGuestCart(userId, guestCart);
+    } catch (mergeError) {
+      return next(mergeError);
+    }
     req.session.save((saveError) => {
       if (saveError) return next(saveError);
       res.redirect(303, user.role === "admin" ? "/admin" : "/profile");
@@ -141,18 +150,20 @@ router.get("/profile", (req, res) => {
     memberSince: new Intl.DateTimeFormat("en-US", {
       month: "long", year: "numeric", timeZone: "UTC",
     }).format(new Date(account.createdAt)),
-    orderCount: orders.length,
+    orderCount: orders.countUserOrders(account.id),
     wishlistCount: wishlist.getItems(account.id).filter(({ slug }) => findProduct(slug)).length,
     activeTab: "overview",
   });
 });
 
 router.get("/profile/orders", (req, res) => {
-  const orderDetails = orders.map((order) => {
-    const items = order.items.map(findProduct).filter(Boolean);
-    const total = items.reduce((sum, item) => sum + item.price, 0);
-    return { ...order, items, total };
-  });
+  const orderDetails = orders.getUserOrders(req.session.userId).map((order) => ({
+    ...order,
+    date: new Intl.DateTimeFormat("en-US", {
+      year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+    }).format(new Date(order.createdAt)),
+    items: order.items.map((item) => ({ ...item, product: findProduct(item.slug) })),
+  }));
   res.render("profile/orders", { title: "My orders", orders: orderDetails, activeTab: "orders" });
 });
 
