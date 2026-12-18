@@ -21,7 +21,7 @@ ETHEREAL is a fictional online store for magical musical instruments. Each instr
 - **Admin dashboard** with account access, featured instruments, and storefront settings
 - **Responsive layout** for desktop, tablet, and phone
 
-Accounts, profile settings, and wishlists are stored in SQLite. The cart and order history use sample data.
+Accounts, profile settings, wishlists, signed-in carts, and simulated orders are stored in SQLite.
 
 ## Built With
 
@@ -49,30 +49,18 @@ You need [Node.js](https://nodejs.org/) version 22 or newer.
 
 > Live Server does not work with this project. The pages are Pug templates, so they need the Express server to turn them into HTML.
 
-## Run in Docker
+## Deploy on Vercel
 
-On an Apple-silicon Mac, install and start [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/). On a Linux host, use [Docker Engine with the Compose plugin](https://docs.docker.com/engine/install/). Use Docker Compose 2.30 or newer. Run these commands from the project folder.
-
-```sh
-node scripts/prepare-docker.js
-docker compose up --build --detach --wait
-```
-
-Open `http://127.0.0.1:8080/`. The service listens on the host's loopback interface. The `ethereal-data` volume holds the container's SQLite database and starts with a fresh database. `docker compose down` stops the service and retains that volume. Sign in again after a container restart because sessions are kept in memory. [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/) · [Compose volumes](https://docs.docker.com/reference/compose-file/volumes/)
-
-The setup script creates a Git-ignored `.env.docker` file with the app's private configuration. When moving to another host, transfer the environment file privately and back up the SQLite volume separately. Run administrative provisioning inside the container so it uses the container's database.
-
-```sh
-docker compose exec web npm run admin:grant -- admin@example.com
-```
-
-Use an email already approved in the private configuration. Keep the Mac awake with Docker running while it serves the app. For access from outside the Mac, put an HTTPS reverse proxy or authenticated tunnel in front of the loopback service.
+1. Import the project into Vercel as an Express app. [Express on Vercel](https://vercel.com/docs/frameworks/backend/express)
+2. Connect a [Turso database](https://vercel.com/marketplace/tursocloud/database) to the Vercel project. The integration sets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for the selected environments.
+3. Set a private, random `SESSION_SECRET` in the Vercel environment. Set `ETHEREAL_ADMINS_JSON` privately if the deployment needs administrator access. [Vercel environment variables](https://vercel.com/docs/environment-variables)
+4. Deploy the app. The server applies the SQLite migrations on first use. The hosted database starts fresh, and sessions are stored there so sign-in works across Vercel instances.
 
 ## Account Backend
 
-- Pug forms use `POST`. Express validates on the server, redisplays errors with the submitted name and email, and redirects after successful changes. 
-- The database is created automatically at `db/app.db` and ignored by Git. Models use parameterized SQL and store bcrypt password hashes. 
-- Sessions protect the profile pages. Each wishlist item belongs to a user through a SQLite foreign key. Save an instrument from its product page and remove it from your wishlist. Accounts, settings, and wishlist items survive a restart. Sign in again after a restart because sessions are held in memory. 
+- Pug forms use `POST`. Express validates on the server, redisplays errors with the submitted name and email, and redirects after successful changes.
+- Local development creates `db/app.db`, which Git ignores. Vercel uses hosted SQLite. Models use parameterized SQL and store bcrypt password hashes.
+- Sessions protect the profile pages. Each wishlist item belongs to a user through a SQLite foreign key. Save an instrument from its product page and remove it from your wishlist. Local sessions reset when the server restarts.
 
 ## Pages
 
@@ -83,6 +71,7 @@ Use an email already approved in the private configuration. Keep the Mac awake w
 | Shop (one category) | `/shop?category=strings` | `shop.pug` |
 | Product (25 pages) | `/products/phoenix-violin` | `products/product.pug` |
 | Cart | `/cart` | `cart.pug` |
+| Checkout | `/checkout` | `checkout.pug` |
 | Profile | `/profile` | `profile.pug` |
 | Orders | `/profile/orders` | `profile/orders.pug` |
 | Wishlist | `/profile/wishlist` | `profile/wishlist.pug` |
@@ -94,7 +83,7 @@ Use an email already approved in the private configuration. Keep the Mac awake w
 | Featured instruments | `/admin/catalog` | `admin/catalog.pug` |
 | Store settings | `/admin/settings` | `admin/settings.pug` |
 
-Templates are in `public/views/`. Category values for the shop: `strings`, `wind`, `keyboard`, `percussion`, `special`.
+Templates are in `views/`. Shop categories are `strings`, `wind`, `keyboard`, `percussion`, and `special`.
 
 ## Admin Dashboard
 
@@ -110,20 +99,23 @@ The store operator provisions administrator accounts from the server terminal us
 app.js                      Express server and page routes
 data/
   products.js               All products and categories
-  account.js                Sample account, orders, wishlist, and cart
 db/
-  database.js               SQLite connection and initialization
+  database.js               Local SQLite and hosted Turso connections
   schema.sql                Users and wishlist tables
-  migrations/               Database upgrades for roles and store settings
+  migrations/               Database upgrades
 middleware/
   account-access.js         Shared sign-in and form checks
+  session-store.js          Persistent sessions for hosted SQLite
 models/
   users.js                  Account queries and password hashing
   wishlist.js               Wishlist queries scoped by user
   store.js                  Store settings and featured products
+  cart.js                   Guest and customer cart operations
+  orders.js                 Checkout and order history
 routes/
   account.js                Session, profile, and form routes
   admin.js                  Administration pages and updates
+  commerce.js               Cart and checkout routes
 scripts/
   grant-admin.js            Provisions a configured administrator account
 public/
@@ -131,25 +123,25 @@ public/
   js/shop.js                Live search on the shop page (the only browser JavaScript)
   images/products/          One illustration per product (named after its slug)
   images/logo/              Logo emblem and browser-tab icons (favicon)
-  views/                    Pug templates
-    layout.pug              Shared page layout (head, navbar, footer)
-    index.pug               Home page
-    shop.pug                Shop page
-    cart.pug                Shopping cart
-    login.pug               Login page
-    register.pug            Create account page
-    profile.pug             Profile overview
-    products/
-      product.pug           Product page (one template for all 25 products)
-    profile/
-      orders.pug            Order history
-      wishlist.pug          Saved instruments
-      settings.pug          Account settings form
-    admin/                  Dashboard, users, catalog, and store settings
-    partials/
-      navbar.pug            Navigation bar
-      product-card.pug      Reusable product card
-      profile-nav.pug       Tabs shared by the profile pages
+views/                    Pug templates
+  layout.pug              Shared page layout (head, navbar, footer)
+  index.pug               Home page
+  shop.pug                Shop page
+  cart.pug                Shopping cart
+  login.pug               Login page
+  register.pug            Create account page
+  profile.pug             Profile overview
+  products/
+    product.pug           Product page (one template for all 25 products)
+  profile/
+    orders.pug            Order history
+    wishlist.pug          Saved instruments
+    settings.pug          Account settings form
+  admin/                  Dashboard, users, catalog, and store settings
+  partials/
+    navbar.pug            Navigation bar
+    product-card.pug      Reusable product card
+    profile-nav.pug       Tabs shared by the profile pages
 ```
 
 The server blocks direct access to the `.pug` files, so visitors only ever see the finished HTML pages.
@@ -187,11 +179,11 @@ All product information lives in [`data/products.js`](data/products.js). Each pr
 ```
 
 - **Images:** each product uses `public/images/products/<slug>.svg`. To use a different picture, add the file to that folder and add an `image` field to the product, for example `image: "/images/products/my-violin.png"`.
-- **Icons:** the `icon` must be a [Material Symbols](https://fonts.google.com/icons) name. A new icon name must also be added to the `icon_names` list in [`public/views/layout.pug`](public/views/layout.pug), which is kept in A–Z order.
+- **Icons:** the `icon` must be a [Material Symbols](https://fonts.google.com/icons) name. A new icon name must also be added to the `icon_names` list in [`views/layout.pug`](views/layout.pug), which is kept in A–Z order.
 
 ## Current Limitations
 
-- The cart and order history use sample data from `data/account.js`. Checkout and order persistence are pending.
+- Checkout records simulated orders. The app collects no payment information or charges.
 - Prices and difficulty levels are placeholders.
 
 ---

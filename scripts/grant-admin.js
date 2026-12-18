@@ -23,7 +23,7 @@ async function main() {
     process.stderr.write("\n");
     if (!validPassword(password)) throw new Error("Use at least 8 characters and at most 72 bytes.");
     if (password !== confirmation) throw new Error("The passwords do not match.");
-    provisionAdmin(identity.email, password);
+    await provisionAdmin(identity.email, password);
     console.log("Admin account provisioned. Sign in to open the dashboard.");
   } finally {
     terminal.close();

@@ -5,13 +5,17 @@ const store = require("./models/store");
 const accountRoutes = require("./routes/account");
 const adminRoutes = require("./routes/admin");
 const commerceRoutes = require("./routes/commerce");
+const { isVercel } = require("./db/database");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Pug templates live in public/views
+if (isVercel) {
+  app.set("trust proxy", 1);
+  app.set("view", require("./middleware/compiled-view"));
+}
 app.set("view engine", "pug");
-app.set("views", path.join(__dirname, "public", "views"));
+app.set("views", path.join(__dirname, "views"));
 
 // Don't let visitors download the raw .pug template files
 app.use("/views", (req, res) => res.status(404).send("Not found"));
@@ -26,9 +30,10 @@ app.use(express.urlencoded({ extended: false }));
 // Available in every Pug template: formatPrice(1280) -> "$1,280"
 app.locals.formatPrice = (price) => "$" + price.toLocaleString("en-US");
 
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
   res.locals.currentPath = req.path;
-  res.locals.storeSettings = store.getSettings();
+  res.locals.storeSettings = await store.getSettings();
   next();
 });
 
@@ -38,10 +43,10 @@ app.use("/admin", adminRoutes);
 
 // ---------- Home and shop ----------
 
-app.get("/", (req, res) => {
+app.get("/", async (req, res) => {
   res.render("index", {
     title: "Home",
-    featuredProducts: store.getCatalog().filter((product) => product.featured),
+    featuredProducts: (await store.getCatalog()).filter((product) => product.featured),
   });
 });
 

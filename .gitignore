@@ -1,7 +1,9 @@
 node_modules/
 /package-lock.json
 /config/admins.local.json
-/.env.docker
+/.env*
+/.vercel/
+/build/vercel-assets.cjs
 .DS_Store
 /db/*.db
 /db/*.db-*

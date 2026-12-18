@@ -1,53 +1,58 @@
 const { randomBytes } = require("node:crypto");
 const db = require("../db/database");
 
-const saveOrder = db.transaction(({ userId, name, email, items }) => {
+async function createOrder({ userId, name, email, items }) {
   const orderNumber = `ETH-${Date.now()}-${randomBytes(2).toString("hex").toUpperCase()}`;
-  const result = db.prepare(`
-    INSERT INTO orders (order_number, user_id, customer_name, customer_email)
-    VALUES (?, ?, ?, ?)
-  `).run(orderNumber, userId || null, name, email);
-
-  const addOrderItem = db.prepare(`
-    INSERT INTO order_items (order_id, product_slug, product_name, unit_price, quantity)
-    VALUES (?, ?, ?, ?, ?)
-  `);
+  const statements = [{
+    sql: `INSERT INTO orders (order_number, user_id, customer_name, customer_email) VALUES (?, ?, ?, ?)`,
+    args: [orderNumber, userId || null, name, email],
+  }];
   for (const item of items) {
-    addOrderItem.run(result.lastInsertRowid, item.slug, item.name, item.price, item.quantity);
+    statements.push({
+      sql: `INSERT INTO order_items (order_id, product_slug, product_name, unit_price, quantity)
+            VALUES ((SELECT order_id FROM orders WHERE order_number = ?), ?, ?, ?, ?)`,
+      args: [orderNumber, item.slug, item.name, item.price, item.quantity],
+    });
   }
-
-  if (userId) db.prepare("DELETE FROM cart_items WHERE user_id = ?").run(userId);
-  return result.lastInsertRowid;
-});
-
-function createOrder(details) {
-  return saveOrder(details);
+  if (userId) statements.push({ sql: "DELETE FROM cart_items WHERE user_id = ?", args: [userId] });
+  const [result] = await db.batch(statements);
+  return Number(result.lastInsertRowid);
 }
 
-function getOrder(orderId) {
-  const order = db.prepare(`
-    SELECT order_id AS id, order_number AS number, customer_name AS customerName,
-           customer_email AS customerEmail, status, created_at AS createdAt
-    FROM orders WHERE order_id = ?
-  `).get(orderId);
-  if (!order) return null;
-  order.items = db.prepare(`
-    SELECT product_slug AS slug, product_name AS name, unit_price AS price, quantity
-    FROM order_items WHERE order_id = ? ORDER BY order_item_id
-  `).all(orderId);
-  order.total = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  return order;
+const orderQuery = `
+  SELECT o.order_id AS id, o.order_number AS number, o.customer_name AS customerName,
+         o.customer_email AS customerEmail, o.status, o.created_at AS createdAt,
+         i.product_slug AS slug, i.product_name AS name, i.unit_price AS price, i.quantity
+  FROM orders o LEFT JOIN order_items i ON i.order_id = o.order_id
+`;
+
+function groupOrders(rows) {
+  const orders = new Map();
+  for (const { slug, name, price, quantity, ...fields } of rows) {
+    if (!orders.has(fields.id)) orders.set(fields.id, { ...fields, items: [], total: 0 });
+    const order = orders.get(fields.id);
+    if (slug !== null) {
+      order.items.push({ slug, name, price, quantity });
+      order.total += price * quantity;
+    }
+  }
+  return [...orders.values()];
 }
 
-function getUserOrders(userId) {
-  return db.prepare(`
-    SELECT order_id AS id, order_number AS number, status, created_at AS createdAt
-    FROM orders WHERE user_id = ? ORDER BY created_at DESC, order_id DESC
-  `).all(userId).map((order) => getOrder(order.id));
+async function getOrder(orderId) {
+  const rows = await db.all(`${orderQuery} WHERE o.order_id = ? ORDER BY i.order_item_id`, [orderId]);
+  return groupOrders(rows)[0] || null;
 }
 
-function countUserOrders(userId) {
-  return db.prepare("SELECT count(*) AS total FROM orders WHERE user_id = ?").get(userId).total;
+async function getUserOrders(userId) {
+  const rows = await db.all(`${orderQuery}
+    WHERE o.user_id = ? ORDER BY o.created_at DESC, o.order_id DESC, i.order_item_id`, [userId]);
+  return groupOrders(rows);
+}
+
+async function countUserOrders(userId) {
+  const { total } = await db.get("SELECT count(*) AS total FROM orders WHERE user_id = ?", [userId]);
+  return total;
 }
 
 module.exports = { createOrder, getOrder, getUserOrders, countUserOrders };

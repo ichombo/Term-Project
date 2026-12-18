@@ -1,12 +1,15 @@
 const express = require("express");
 const session = require("express-session");
 const { randomBytes } = require("node:crypto");
+const { promisify } = require("node:util");
+const { hosted, isVercel } = require("../db/database");
 const users = require("../models/users");
 const wishlist = require("../models/wishlist");
 const cart = require("../models/cart");
 const orders = require("../models/orders");
 const { getAdminIdentity } = require("../config/admins");
 const { requireLogin, requireFormToken, formValue } = require("../middleware/account-access");
+const { SessionStore, sessionLifetime } = require("../middleware/session-store");
 const { findProduct } = require("../data/products");
 
 const router = express.Router();
@@ -17,15 +20,16 @@ router.use(session({
   secret: process.env.SESSION_SECRET || randomBytes(32).toString("hex"),
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, sameSite: "lax", secure: "auto" },
+  store: hosted ? new SessionStore() : undefined,
+  cookie: { httpOnly: true, sameSite: "lax", secure: isVercel ? true : "auto", maxAge: hosted ? sessionLifetime : null },
 }));
 
-router.use((req, res, next) => {
+router.use(async (req, res, next) => {
   req.session.formToken ||= randomBytes(32).toString("hex");
   res.locals.formToken = req.session.formToken;
   if (req.session.userId) {
     res.set("Cache-Control", "no-store");
-    const user = users.getUserById(req.session.userId);
+    const user = await users.getUserById(req.session.userId);
     if (user && !user.suspended && user.sessionVersion === req.session.userVersion) {
       req.activeUserId = user.id;
       res.locals.currentUser = user;
@@ -41,26 +45,18 @@ function showAccountForm(req, res, template, form) {
   return res.render(template, { ...form, formToken: req.session.formToken });
 }
 
-function startSession(req, res, next, userId) {
-  const user = users.getUserById(userId);
+async function startSession(req, res, userId) {
+  const user = await users.getUserById(userId);
   if (!user || user.suspended) return res.redirect(303, "/login");
   const guestCart = { ...(req.session.cart || {}) };
   // Rotate the session ID after authentication.
-  req.session.regenerate((error) => {
-    if (error) return next(error);
-    req.session.userId = userId;
-    req.session.userVersion = user.sessionVersion;
-    req.session.formToken = randomBytes(32).toString("hex");
-    try {
-      cart.mergeGuestCart(userId, guestCart);
-    } catch (mergeError) {
-      return next(mergeError);
-    }
-    req.session.save((saveError) => {
-      if (saveError) return next(saveError);
-      res.redirect(303, user.role === "admin" ? "/admin" : "/profile");
-    });
-  });
+  await promisify(req.session.regenerate).call(req.session);
+  await cart.mergeGuestCart(userId, guestCart);
+  req.session.userId = userId;
+  req.session.userVersion = user.sessionVersion;
+  req.session.formToken = randomBytes(32).toString("hex");
+  await promisify(req.session.save).call(req.session);
+  return res.redirect(303, user.role === "admin" ? "/admin" : "/profile");
 }
 
 function profileErrors({ name, email }) {
@@ -70,6 +66,11 @@ function profileErrors({ name, email }) {
     errors.push("Enter a valid email address.");
   }
   return errors;
+}
+
+function isDuplicateEmail(error) {
+  return error.code === "SQLITE_CONSTRAINT_UNIQUE" || error.extendedCode === "SQLITE_CONSTRAINT_UNIQUE" ||
+    (error.code === "SQLITE_CONSTRAINT" && error.message.includes("UNIQUE constraint failed: users.email"));
 }
 
 function showRegistrationClosed(res) {
@@ -85,7 +86,7 @@ router.get("/register", requireRegistrationOpen, (req, res) => {
   showAccountForm(req, res, "register", { title: "Create account", errors: [], values: {} });
 });
 
-router.post("/register", requireRegistrationOpen, requireFormToken, (req, res, next) => {
+router.post("/register", requireRegistrationOpen, requireFormToken, async (req, res) => {
   const name = formValue(req.body, "name").trim();
   const email = formValue(req.body, "email").trim().toLowerCase();
   const password = formValue(req.body, "password");
@@ -97,11 +98,11 @@ router.post("/register", requireRegistrationOpen, requireFormToken, (req, res, n
 
   if (errors.length === 0) {
     try {
-      const userId = users.createUser(name, email, password);
+      const userId = await users.createUser(name, email, password);
       if (!userId) return showRegistrationClosed(res);
-      return startSession(req, res, next, userId);
+      return startSession(req, res, userId);
     } catch (error) {
-      if (error.code !== "SQLITE_CONSTRAINT_UNIQUE") throw error;
+      if (!isDuplicateEmail(error)) throw error;
       errors.push("That email is unavailable.");
     }
   }
@@ -113,7 +114,7 @@ router.get("/login", (req, res) => {
   showAccountForm(req, res, "login", { title: "Login", errors: [], values: {} });
 });
 
-router.post("/login", requireFormToken, (req, res, next) => {
+router.post("/login", requireFormToken, async (req, res) => {
   const email = formValue(req.body, "email").trim().toLowerCase();
   const password = formValue(req.body, "password");
   if (!email || !password) {
@@ -122,13 +123,13 @@ router.post("/login", requireFormToken, (req, res, next) => {
     });
   }
 
-  const userId = users.authenticate(email, password);
+  const userId = await users.authenticate(email, password);
   if (!userId) {
     return res.status(401).render("login", {
       title: "Login", errors: ["Invalid email or password."], values: { email },
     });
   }
-  startSession(req, res, next, userId);
+  return startSession(req, res, userId);
 });
 
 router.post("/logout", requireLogin, requireFormToken, (req, res, next) => {
@@ -141,8 +142,9 @@ router.post("/logout", requireLogin, requireFormToken, (req, res, next) => {
 
 router.use("/profile", requireLogin);
 
-router.get("/profile", (req, res) => {
+router.get("/profile", async (req, res) => {
   const account = res.locals.currentUser;
+  const [orderCount, savedItems] = await Promise.all([orders.countUserOrders(account.id), wishlist.getItems(account.id)]);
   res.render("profile", {
     title: "Profile",
     account,
@@ -150,14 +152,14 @@ router.get("/profile", (req, res) => {
     memberSince: new Intl.DateTimeFormat("en-US", {
       month: "long", year: "numeric", timeZone: "UTC",
     }).format(new Date(account.createdAt)),
-    orderCount: orders.countUserOrders(account.id),
-    wishlistCount: wishlist.getItems(account.id).filter(({ slug }) => findProduct(slug)).length,
+    orderCount,
+    wishlistCount: savedItems.filter(({ slug }) => findProduct(slug)).length,
     activeTab: "overview",
   });
 });
 
-router.get("/profile/orders", (req, res) => {
-  const orderDetails = orders.getUserOrders(req.session.userId).map((order) => ({
+router.get("/profile/orders", async (req, res) => {
+  const orderDetails = (await orders.getUserOrders(req.session.userId)).map((order) => ({
     ...order,
     date: new Intl.DateTimeFormat("en-US", {
       year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
@@ -167,22 +169,22 @@ router.get("/profile/orders", (req, res) => {
   res.render("profile/orders", { title: "My orders", orders: orderDetails, activeTab: "orders" });
 });
 
-router.get("/profile/wishlist", (req, res) => {
-  const products = wishlist.getItems(req.session.userId).map(({ slug }) => findProduct(slug));
+router.get("/profile/wishlist", async (req, res) => {
+  const products = (await wishlist.getItems(req.session.userId)).map(({ slug }) => findProduct(slug));
   res.render("profile/wishlist", {
     title: "Wishlist", products: products.filter(Boolean), activeTab: "wishlist",
   });
 });
 
-router.post("/profile/wishlist", requireFormToken, (req, res) => {
+router.post("/profile/wishlist", requireFormToken, async (req, res) => {
   const product = findProduct(formValue(req.body, "slug"));
   if (!product) return res.status(400).send("Choose an instrument from the shop.");
-  wishlist.addItem(req.session.userId, product.slug);
+  await wishlist.addItem(req.session.userId, product.slug);
   res.redirect(303, "/profile/wishlist");
 });
 
-router.post("/profile/wishlist/:slug/delete", requireFormToken, (req, res) => {
-  wishlist.removeItem(req.session.userId, req.params.slug);
+router.post("/profile/wishlist/:slug/delete", requireFormToken, async (req, res) => {
+  await wishlist.removeItem(req.session.userId, req.params.slug);
   res.redirect(303, "/profile/wishlist");
 });
 
@@ -194,7 +196,7 @@ router.get("/profile/settings", (req, res) => {
   });
 });
 
-router.post("/profile/settings", requireFormToken, (req, res) => {
+router.post("/profile/settings", requireFormToken, async (req, res) => {
   const account = res.locals.currentUser;
   const values = {
     name: formValue(req.body, "name").trim(),
@@ -212,18 +214,18 @@ router.post("/profile/settings", requireFormToken, (req, res) => {
     errors.push("Use at least 8 characters and at most 72 bytes for your new password.");
   }
   if (newPassword || values.email !== account.email) {
-    if (!currentPassword || users.authenticate(account.email, currentPassword) !== account.id) {
+    if (!currentPassword || (await users.authenticate(account.email, currentPassword)) !== account.id) {
       errors.push("Enter your current password to change your email or password.");
     }
   }
 
   if (errors.length === 0) {
     try {
-      users.updateUser(account.id, values, newPassword);
+      await users.updateUser(account.id, values, newPassword);
       req.session.settingsSaved = true;
       return res.redirect(303, "/profile/settings");
     } catch (error) {
-      if (error.code !== "SQLITE_CONSTRAINT_UNIQUE") throw error;
+      if (!isDuplicateEmail(error)) throw error;
       errors.push("That email is already registered.");
     }
   }

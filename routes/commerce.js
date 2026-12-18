@@ -6,8 +6,9 @@ const { requireFormToken, formValue } = require("../middleware/account-access");
 
 const router = express.Router();
 
-function cartDetails(req) {
-  return cart.getItems(req.activeUserId, req.session.cart).map(({ slug, quantity }) => {
+async function cartDetails(req) {
+  const items = await cart.getItems(req.activeUserId, req.session.cart);
+  return items.map(({ slug, quantity }) => {
     const product = findProduct(slug);
     return product ? { ...product, quantity } : null;
   }).filter(Boolean);
@@ -22,8 +23,8 @@ function countItems(items) {
   return items.reduce((count, item) => count + item.quantity, 0);
 }
 
-function showCart(req, res, added) {
-  const items = cartDetails(req);
+async function showCart(req, res, added) {
+  const items = await cartDetails(req);
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   res.set("Cache-Control", "no-store");
@@ -42,10 +43,10 @@ function checkoutErrors(name, email) {
 router.get("/cart", (req, res) => {
   const added = req.session.cartNotice;
   delete req.session.cartNotice;
-  showCart(req, res, added);
+  return showCart(req, res, added);
 });
 
-router.post("/cart/items", requireFormToken, (req, res) => {
+router.post("/cart/items", requireFormToken, async (req, res) => {
   const slug = formValue(req.body, "slug");
   const product = findProduct(slug);
   const quantityText = formValue(req.body, "quantity") || "1";
@@ -55,12 +56,12 @@ router.post("/cart/items", requireFormToken, (req, res) => {
   }
 
   const userId = getCartOwner(req);
-  cart.addItem(userId, req.session.cart, product.slug, quantity);
+  await cart.addItem(userId, req.session.cart, product.slug, quantity);
   req.session.cartNotice = product.name;
   res.redirect(303, "/cart");
 });
 
-router.post("/cart/items/:slug", requireFormToken, (req, res) => {
+router.post("/cart/items/:slug", requireFormToken, async (req, res) => {
   const product = findProduct(req.params.slug);
   const quantityText = formValue(req.body, "quantity");
   const quantity = Number(quantityText);
@@ -69,20 +70,20 @@ router.post("/cart/items/:slug", requireFormToken, (req, res) => {
   }
 
   const userId = getCartOwner(req);
-  if (!cart.setQuantity(userId, req.session.cart, product.slug, quantity)) {
+  if (!(await cart.setQuantity(userId, req.session.cart, product.slug, quantity))) {
     return res.status(404).send("That instrument is not in your cart.");
   }
   res.redirect(303, "/cart");
 });
 
-router.post("/cart/items/:slug/delete", requireFormToken, (req, res) => {
+router.post("/cart/items/:slug/delete", requireFormToken, async (req, res) => {
   if (!findProduct(req.params.slug)) return res.status(404).send("Instrument not found.");
-  cart.removeItem(getCartOwner(req), req.session.cart, req.params.slug);
+  await cart.removeItem(getCartOwner(req), req.session.cart, req.params.slug);
   res.redirect(303, "/cart");
 });
 
-router.get("/checkout", (req, res) => {
-  const items = cartDetails(req);
+router.get("/checkout", async (req, res) => {
+  const items = await cartDetails(req);
   if (!items.length) return res.redirect(303, "/cart");
   const user = res.locals.currentUser;
   res.set("Cache-Control", "no-store");
@@ -99,8 +100,8 @@ router.get("/checkout", (req, res) => {
   });
 });
 
-router.post("/checkout", requireFormToken, (req, res) => {
-  const items = cartDetails(req);
+router.post("/checkout", requireFormToken, async (req, res) => {
+  const items = await cartDetails(req);
   if (!items.length) return res.redirect(303, "/cart");
 
   const user = res.locals.currentUser;
@@ -117,10 +118,10 @@ router.post("/checkout", requireFormToken, (req, res) => {
     });
   }
 
-  const orderId = orders.createOrder({ userId: req.activeUserId, name, email, items });
-  if (!req.activeUserId) cart.clear(null, req.session.cart);
+  const orderId = await orders.createOrder({ userId: req.activeUserId, name, email, items });
+  if (!req.activeUserId) await cart.clear(null, req.session.cart);
   delete req.session.checkoutValues;
-  const order = orders.getOrder(orderId);
+  const order = await orders.getOrder(orderId);
   order.date = new Intl.DateTimeFormat("en-US", {
     year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
   }).format(new Date(order.createdAt));

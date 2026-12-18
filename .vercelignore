@@ -1,9 +1,7 @@
-.git
-.DS_Store
 .env*
-node_modules
-package-lock.json
 config/admins.local.json
 db/*.db
 db/*.db-*
+node_modules
 work
+build/vercel-assets.cjs

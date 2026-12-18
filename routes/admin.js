@@ -17,32 +17,30 @@ router.use(requireLogin, (req, res, next) => {
   next();
 });
 
-router.get("/", (req, res) => {
-  const catalog = store.getCatalog();
+router.get("/", async (req, res) => {
+  const [catalog, counts] = await Promise.all([store.getCatalog(), users.countUsers()]);
   res.render("admin/index", {
     title: "Admin dashboard",
     activeSection: "overview",
-    counts: users.countUsers(),
+    counts,
     featuredCount: catalog.filter((product) => product.featured).length,
     catalogCount: catalog.length,
   });
 });
 
-function renderUsers(res, query, errors) {
+async function renderUsers(res, query, errors) {
   return res.render("admin/users", {
-    title: "Registered users", activeSection: "users", users: users.listUsers(query), query, errors,
+    title: "Registered users", activeSection: "users", users: await users.listUsers(query), query, errors,
   });
 }
 
-router.get("/users", (req, res) => {
-  renderUsers(res, formValue(req.query, "q").trim().slice(0, 254));
-});
+router.get("/users", (req, res) => renderUsers(res, formValue(req.query, "q").trim().slice(0, 254)));
 
-router.post("/users/:id/access", requireFormToken, (req, res) => {
+router.post("/users/:id/access", requireFormToken, async (req, res) => {
   const actorId = res.locals.currentUser.id;
   const id = Number(req.params.id);
   const query = formValue(req.body, "q").trim().slice(0, 254);
-  if (!Number.isSafeInteger(id) || id < 1 || !users.getUserById(id)) {
+  if (!Number.isSafeInteger(id) || id < 1 || !(await users.getUserById(id))) {
     return renderUsers(res.status(404), query, ["That account could not be found."]);
   }
   if (id === actorId) {
@@ -53,7 +51,7 @@ router.post("/users/:id/access", requireFormToken, (req, res) => {
   if (!["active", "suspended"].includes(status)) {
     return renderUsers(res.status(400), query, ["Choose a valid account status."]);
   }
-  if (!users.updateStatus(actorId, id, status === "suspended")) {
+  if (!(await users.updateStatus(actorId, id, status === "suspended"))) {
     return res.status(403).send("Administrator access is required.");
   }
 
@@ -62,19 +60,19 @@ router.post("/users/:id/access", requireFormToken, (req, res) => {
   res.redirect(303, `/admin/users${search}`);
 });
 
-router.get("/catalog", (req, res) => {
+router.get("/catalog", async (req, res) => {
   res.render("admin/catalog", {
-    title: "Catalog", activeSection: "catalog", products: store.getCatalog(),
+    title: "Catalog", activeSection: "catalog", products: await store.getCatalog(),
   });
 });
 
-router.post("/catalog/:slug/featured", requireFormToken, (req, res) => {
+router.post("/catalog/:slug/featured", requireFormToken, async (req, res) => {
   const product = findProduct(req.params.slug);
   if (!product) return res.status(404).send("Instrument not found.");
   const featured = formValue(req.body, "featured");
   if (featured !== "yes" && featured !== "no") return res.status(400).send("Choose a featured status.");
 
-  store.setFeatured(product.slug, featured === "yes");
+  await store.setFeatured(product.slug, featured === "yes");
   req.session.adminNotice = featured === "yes"
     ? `${product.name} is now featured.`
     : `${product.name} was removed from featured instruments.`;
@@ -91,7 +89,7 @@ router.get("/settings", (req, res) => {
   renderSettings(res, res.locals.storeSettings);
 });
 
-router.post("/settings", requireFormToken, (req, res) => {
+router.post("/settings", requireFormToken, async (req, res) => {
   const values = {
     registrationOpen: formValue(req.body, "registrationOpen") === "on",
     announcement: formValue(req.body, "announcement").trim(),
@@ -105,7 +103,7 @@ router.post("/settings", requireFormToken, (req, res) => {
   }
   if (errors.length) return renderSettings(res.status(400), values, errors);
 
-  store.updateSettings(values);
+  await store.updateSettings(values);
   req.session.adminNotice = "Store settings saved.";
   res.redirect(303, "/admin/settings");
 });
