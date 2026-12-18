@@ -112,11 +112,9 @@ main {
 }
 
 .hero {
-  min-height: 490px;
   display: grid;
-  grid-template-columns: 1.1fr .9fr;
+  grid-template-columns: 1fr;
   align-items: center;
-  gap: 40px;
   padding-top: 64px;
   padding-bottom: 64px;
 }
@@ -177,39 +175,6 @@ h3 {
 .button:hover {
   background: transparent;
   color: var(--primary);
-}
-
-.hero-art {
-  min-height: 330px;
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid #a78bfa47;
-  border-radius: 28px;
-  background: radial-gradient(circle, #343052 0%, #171725 48%, #11131C 100%);
-}
-
-.hero-orbit {
-  width: 220px;
-  height: 220px;
-  border: 1px solid #a78bfa8c;
-  border-radius: 50%;
-  box-shadow: 0 0 65px #a78bfa2e;
-}
-
-.hero-symbol {
-  position: absolute;
-  color: var(--primary);
-  font-size: 100px;
-}
-
-.hero-art-label {
-  position: absolute;
-  bottom: 24px;
-  color: var(--secondary);
-  font-size: 10px;
-  letter-spacing: 3px;
 }
 
 .content-section {
@@ -903,10 +868,6 @@ input {
   .hero {
     grid-template-columns: 1fr;
     padding: 48px 20px;
-  }
-
-  .hero-art {
-    min-height: 240px;
   }
 
   .content-section,
